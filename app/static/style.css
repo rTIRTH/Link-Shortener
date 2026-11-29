@@ -2,17 +2,17 @@
   color-scheme: light;
   /* Light theme: a soft grey-blue page, off-white cards (no pure white, so it is easy on the eyes),
      and a calm blue. Elevation comes from borders and gentle shadows, not from brightness. */
-  --paper: #e9edf3; --card: #f8f9fc; --field: #f3f5f9; --hover: #eef1f6; --head: #f0f3f8;
-  --ink: #1b2536; --muted: #566176;
-  --line: #d3d9e4; --field-line: #8590a6; --accent: #2d4fd1; --accent-ink: #ffffff;
-  --danger: #b42318; --ok-bg: #dcefe3; --ok: #166534; --err-bg: #f9e2df;
+  --paper: #eef0f8; --card: #f8f9fc; --field: #f1f3fa; --hover: #eceffa; --head: #edeff8;
+  --ink: #1b1f3b; --muted: #5b6080;
+  --line: #dde0ee; --field-line: #7a84a8; --accent: #3340c4; --accent-ink: #ffffff;
+  --danger: #a4262c; --ok-bg: #ddf3e5; --ok: #146c3a; --err-bg: #fdecec;
   --warn-bg: #f8edc6; --warn: #6b4e00;
-  --shadow-sm: 0 1px 2px rgba(20, 30, 50, .06), 0 1px 3px rgba(20, 30, 50, .06);
-  --shadow: 0 12px 32px rgba(20, 30, 50, .16);
+  --shadow-sm: 0 1px 2px rgba(27, 31, 59, .05), 0 10px 26px -14px rgba(27, 31, 59, .2);
+  --shadow: 0 12px 32px rgba(27, 31, 59, .16);
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Nirmala UI", "Noto Sans Devanagari", "Noto Sans Gujarati", sans-serif;
   --accent2: #7a56d6;
-  --s1: #2d4fd1; --s2: #b45309; --s3: #0f766e; --s4: #9333ea; --s5: #be185d; --s6: #64748b;  /* chart slices */
+  --s1: #3340c4; --s2: #b45309; --s3: #0f766e; --s4: #9333ea; --s5: #be185d; --s6: #64748b;  /* chart slices */
   --edge: linear-gradient(100deg, var(--accent), var(--accent2));   /* the outline every button gets */
   --edge-danger: linear-gradient(100deg, var(--danger), #ff9a62);
   --ring: 1.5px;                                                    /* thickness of that outline */
@@ -139,7 +139,7 @@
 /* the little colour dots on the scheme cards in Account > Appearance */
 .dots { display: flex; gap: 5px; margin-bottom: 6px; }
 .dots i { width: 16px; height: 16px; border-radius: 50%; border: 1px solid var(--line); }
-.dots-default i:nth-child(1) { background: #2d4fd1; } .dots-default i:nth-child(2) { background: #7a56d6; } .dots-default i:nth-child(3) { background: #e9edf3; }
+.dots-default i:nth-child(1) { background: #3340c4; } .dots-default i:nth-child(2) { background: #7a56d6; } .dots-default i:nth-child(3) { background: #eef0f8; }
 .dots-classic i:nth-child(1) { background: #3a4fd7; } .dots-classic i:nth-child(2) { background: #7b3fe4; } .dots-classic i:nth-child(3) { background: #eceefb; }
 .dots-neon i:nth-child(1) { background: #4d8dff; } .dots-neon i:nth-child(2) { background: #b45cff; } .dots-neon i:nth-child(3) { background: #07060f; }
 
@@ -151,12 +151,12 @@ body { background-color: var(--paper); background-image: var(--backdrop);
        background-repeat: no-repeat; background-attachment: fixed; }
 a { color: var(--accent); }
 main { max-width: 1180px; margin: 0 auto; padding: 24px 20px 64px; }
-h1 { font-size: 1.9rem; line-height: 1.2; margin: 0 0 .4rem; letter-spacing: -0.01em; font-weight: 700; }
+h1 { font-size: 1.9rem; line-height: 1.2; margin: 0 0 .4rem; letter-spacing: -0.02em; font-weight: 700; }
 h2 { font-size: 1.1rem; margin: 0 0 .6rem; }
 .muted, small { color: var(--muted); }
 .mono, code { font-family: var(--mono); font-size: .92em; }
 .topbar { display: flex; justify-content: space-between; align-items: center;
-          padding: 14px 20px; border-bottom: 1px solid var(--line); background: var(--card);
+          padding: 12px 28px; border-bottom: 1px solid var(--line); background: var(--card);
           box-shadow: var(--shadow-sm); }
 .brand { font-weight: 800; font-size: 1.15rem; text-decoration: none; color: var(--ink); letter-spacing: -0.02em; }
 /* the mark sits inline so the name keeps the text baseline; -8px centres it on the capital letters */
@@ -165,15 +165,16 @@ nav { display: flex; gap: 16px; align-items: center; }
 nav a { text-decoration: none; }
 .inline { display: inline; margin: 0; }
 .textbtn { background: none; border: 0; color: var(--accent); font: inherit; cursor: pointer; padding: 0; }
-.btn { position: relative; display: inline-block; background: var(--accent); color: var(--accent-ink); border: 1px solid transparent;
-       padding: 10px 18px; border-radius: 8px; font: 600 .95rem var(--sans); cursor: pointer; text-decoration: none; }
-.btn.small { padding: 6px 12px; font-size: .85rem; }
+.btn { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 42px;
+       background: var(--accent); color: var(--accent-ink); border: 1px solid transparent;
+       padding: 9px 22px; border-radius: 10px; font: 600 .95rem var(--sans); cursor: pointer; text-decoration: none; }
+.btn.small { min-height: 36px; padding: 6px 14px; font-size: .85rem; }
 .btn:not(.ghost):not(.danger) { box-shadow: 0 1px 2px rgba(20, 30, 50, .22); }
 .btn:hover { filter: brightness(1.08); }
 .btn.ghost { background: var(--card); color: var(--accent); }
 .btn.ghost:hover { filter: none; background: color-mix(in srgb, var(--accent) 9%, var(--card)); }
-.btn.danger { background: var(--card); color: var(--danger); --edge: var(--edge-danger); }
-.btn.danger:hover { filter: none; background: color-mix(in srgb, var(--danger) 9%, var(--card)); }
+.btn.danger { background: var(--danger-bg, var(--card)); color: var(--danger); --edge: var(--edge-danger); --ring-fill: var(--danger-ring); }
+.btn.danger:hover { filter: none; background: color-mix(in srgb, var(--danger) 9%, var(--danger-bg, var(--card))); }
 .btn:disabled { opacity: .45; cursor: not-allowed; }
 .btn:disabled:hover { filter: none; background: var(--card); }
 .btn:focus-visible, input:focus-visible, a:focus-visible, .textbtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
@@ -190,7 +191,7 @@ nav a { text-decoration: none; }
 .stack { display: grid; gap: 16px; margin: 20px 0; }
 label { display: grid; gap: 4px; font-weight: 600; font-size: .92rem; }
 label small { font-weight: 400; }
-input { font: inherit; padding: 9px 11px; border: 1px solid var(--field-line); border-radius: 8px;
+input { font: inherit; padding: 10px 12px; border: 1px solid var(--field-line); border-radius: 10px;
         background: var(--field); color: var(--ink); width: 100%; }
 input::placeholder { color: var(--muted); opacity: .75; }
 input:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--field-line)); }
@@ -201,15 +202,15 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
 .flash.error { background: var(--err-bg); color: var(--danger); border-color: transparent; }
 .flash.warn { background: var(--warn-bg); color: var(--warn); border-color: transparent; }
 .create { display: flex; gap: 12px; align-items: end; flex-wrap: wrap; margin: 20px 0 32px;
-          padding: 16px; background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+          padding: 18px; background: var(--card); border: 1px solid var(--line); border-radius: 16px;
           box-shadow: var(--shadow-sm); }
 .create .grow { flex: 1 1 280px; }
 .create label { flex: 0 1 180px; }
 .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
-.tablewrap { overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+.tablewrap { overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: 16px;
              box-shadow: var(--shadow-sm); }
 table { border-collapse: collapse; width: 100%; font-size: .93rem; }
-th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+th, td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--line); vertical-align: middle; }
 th { font-size: .8rem; color: var(--muted); font-weight: 600; background: var(--head); }
 tbody tr:hover td { background: var(--hover); }
 tbody tr:has(.pick:checked) td { background: color-mix(in srgb, var(--accent) 8%, var(--card)); }
@@ -263,7 +264,7 @@ tr:last-child td { border-bottom: 0; }
 .account-head p { margin: 0; }
 .push-right { margin-left: auto; }
 .subnav { display: flex; gap: 6px 18px; flex-wrap: wrap; padding: 10px 0 18px; border-bottom: 1px solid var(--line); margin-bottom: 20px; font-size: .92rem; }
-.panel { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 22px; margin-bottom: 20px; scroll-margin-top: 16px;
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 22px; margin-bottom: 20px; scroll-margin-top: 16px;
          box-shadow: var(--shadow-sm); }
 .panel h2 { margin-top: 0; }
 .panel h2.gap { margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--line); }
@@ -416,7 +417,7 @@ td .btn.small { padding: 5px 11px; font-size: .82rem; white-space: nowrap; }
 /* ---- one thin gradient outline for every button ---- */
 .btn::before, .lang-btn::before, .dtp-nav::before, .dtp-period::before, .avatar-btn::before {
   content: ""; position: absolute; inset: -1px; padding: var(--ring); border-radius: inherit;
-  background: var(--edge); pointer-events: none;
+  background: var(--ring-fill, var(--edge)); pointer-events: none;
   /* cut out the middle so only a 1px ring is left, whatever the button is filled with */
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
@@ -631,9 +632,9 @@ a.chip:hover, button.chip:hover { background: color-mix(in srgb, var(--chip) 24%
 button.chip { font-family: var(--sans); }
 .tagbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; }
 .tagbar .btn { margin-left: auto; }
-.viewtabs { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; margin: 0 0 12px; background: var(--card);
-            border: 1px solid var(--line); border-radius: 10px; }
-.viewtabs a { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 7px;
+.viewtabs { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 4px; margin: 0 0 12px; background: var(--card);
+            border: 1px solid var(--line); border-radius: 12px; }
+.viewtabs a { display: inline-flex; align-items: center; gap: 6px; padding: 6px 16px; border-radius: 9px;
               color: var(--muted); font-size: .9rem; font-weight: 600; text-decoration: none; }
 .viewtabs a:hover { background: var(--hover); color: var(--ink); }
 .viewtabs a.on { background: var(--accent); color: var(--accent-ink); }
@@ -799,3 +800,17 @@ input[type="color"] { width: 56px; height: 38px; padding: 2px; border-radius: 8p
 .each-grid .check { font-weight: 500; font-size: .85rem; }
 .each-save { position: sticky; bottom: 10px; z-index: 5; display: flex; justify-content: flex-end; margin-top: 8px; padding: 10px 14px;
              background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); }
+
+/* ---- the default look draws buttons with a flat, soft outline and "Delete" with a soft red fill ----
+   These are ordinary variables on the page, so the rules below can switch them for the colour schemes. */
+:root {
+  --ring-fill: linear-gradient(color-mix(in srgb, var(--accent) 30%, var(--card)), color-mix(in srgb, var(--accent) 30%, var(--card)));
+  --danger-ring: linear-gradient(color-mix(in srgb, var(--danger) 25%, var(--card)), color-mix(in srgb, var(--danger) 25%, var(--card)));
+  --danger-bg: var(--err-bg); --ring: 1px;
+}
+.avatar-btn { --ring: 1.5px; }
+.avatar-btn::before { background: var(--edge); }  /* the avatar keeps its blue-to-violet ring */
+/* Classic and Neon keep the gradient outline (and Neon its glow): "initial" makes buttons fall back to it */
+:root[data-scheme="classic"], :root[data-scheme="neon"] {
+  --ring-fill: initial; --danger-ring: initial; --danger-bg: initial; --ring: 1.5px;
+}
