@@ -68,6 +68,7 @@ from ..tags import (
 )
 from ..templating import flash, render
 from ..utils import (
+    MAX_BULK,
     csv_safe,
     generate_slug,
     parse_click_limit,
@@ -249,7 +250,7 @@ def dashboard(
             {"name": n, "count": c, "color": tag_color(n)} for n, c in sorted(tag_counts.items())
         ],
         all_tags=[{"name": t.name, "color": tag_color(t.name)} for t in user.tags],
-        email_ready=email_enabled(),
+        email_ready=email_enabled(), bulk_max=MAX_BULK,
     )
 
 
@@ -746,11 +747,14 @@ def edit_selected(
     user: User = Depends(require_user),
     db: Session = Depends(get_db),
 ):
-    """Toolbar "Edit" button: only works when exactly one link is selected."""
+    """Toolbar "Edit" button: one link opens its Edit page, several open the Bulk editing page."""
     unique = list(dict.fromkeys(ids))
-    if len(unique) != 1:
-        flash(request, "Select exactly one link to edit.", "error")
+    if not unique:
+        flash(request, "Select at least one link first.", "error")
         return RedirectResponse("/dashboard", status_code=303)
+    if len(unique) > 1:
+        wanted = "&".join(f"ids={i}" for i in unique[:MAX_BULK])
+        return RedirectResponse(f"/dashboard/bulk/edit?{wanted}", status_code=303)
     link = get_owned_link(db, user, unique[0])
     return RedirectResponse(f"/dashboard/links/{link.id}/edit", status_code=303)
 

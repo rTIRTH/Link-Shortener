@@ -137,7 +137,7 @@
     <a class="btn small ghost" href="/dashboard/links/export.csv">{{ _("Export CSV") }}</a>
     <div class="selection-actions">
       <button class="btn small ghost" type="submit" formmethod="get" formaction="/dashboard/links/edit"
-              id="edit-selected" disabled title="{{ _('Select one link to edit it.') }}">
+              id="edit-selected" disabled data-max="{{ bulk_max }}" title="{{ _('Select one or more links to edit them.') }}">
         {{ icon('edit') }}<span>{{ _("Edit") }}</span></button>
       <button class="btn small ghost" type="submit" formmethod="get" formaction="/dashboard/links/compare"
               id="stats-selected" data-max="{{ max_compare }}" disabled
@@ -209,9 +209,10 @@
       var share = document.getElementById('share-selected');
       var duplicate = document.getElementById('duplicate-selected');
       var max = parseInt(stats.getAttribute('data-max'), 10);
+      var editMax = parseInt(edit.getAttribute('data-max'), 10) || 200;
       function sync() {
         var n = picks.filter(function (c) { return c.checked; }).length;
-        edit.disabled = n !== 1;           // Edit works on exactly one link
+        edit.disabled = n < 1 || n > editMax;  // Edit works on one link, or on several together
         stats.disabled = n < 1 || n > max; // Stats works on one link, or several to compare
         share.disabled = n !== 1;          // Share works on exactly one link
         duplicate.disabled = n !== 1;      // so does Duplicate

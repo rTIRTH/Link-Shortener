@@ -341,15 +341,16 @@ def test_edit_and_stats_live_in_the_toolbar_not_in_the_rows(alice):
     assert ">Edit<" not in body and ">Analytics<" not in body and "btn-row" not in page
 
 
-def test_edit_button_needs_exactly_one_link(alice):
+def test_edit_button_one_link_opens_its_page_several_open_the_bulk_page(alice):
     make(alice, "one1")
     make(alice, "two2")
     r = alice.get("/dashboard/links/edit?ids=1")
     assert r.status_code == 303 and r.headers["location"] == "/dashboard/links/1/edit"
-    for query in ("", "?ids=1&ids=2"):
-        r = alice.get("/dashboard/links/edit" + query)
-        assert r.status_code == 303 and r.headers["location"] == "/dashboard"
-    assert "Select exactly one link to edit." in alice.get("/dashboard").text
+    r = alice.get("/dashboard/links/edit?ids=1&ids=2")
+    assert r.status_code == 303 and r.headers["location"] == "/dashboard/bulk/edit?ids=1&ids=2"
+    r = alice.get("/dashboard/links/edit")
+    assert r.status_code == 303 and r.headers["location"] == "/dashboard"
+    assert "Select at least one link first." in alice.get("/dashboard").text
 
 
 def test_stats_button_one_link_opens_its_page_several_compare(alice):

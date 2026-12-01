@@ -1,15 +1,18 @@
-"""Bulk: change the same settings on many links at once (and add many from a file).
+"""Bulk: pick many links, then edit them all on one page.
 
-The person ticks the links, then ticks "Change this" next to each setting they want to change.
-Everything is checked before any link is touched; a link is then either changed completely or,
-if the new settings do not fit it, left exactly as it was (and counted in a message).
+The editing page has two parts. At the top, "the same for all": each setting has a "Change this"
+box. Below, one card per link with that link's own boxes. What is typed on a card always wins
+over the top, so a hand-made change is never overwritten.
+
+Everything is checked before a link is touched. A link that cannot take the new settings is left
+exactly as it was and shows the reason on its own card; the others are still saved.
 """
 from collections import Counter
-from urllib.parse import urlparse
+from urllib.parse import urlencode, urlparse
 
-from fastapi import APIRouter, Depends, Form, Query, Request
+from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import RedirectResponse
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from .. import alerts
@@ -20,12 +23,13 @@ from ..features import require
 from ..i18n import get_lang, translate
 from ..linkcheck import UNSAFE_MESSAGE, host_blocked
 from ..mailer import email_enabled
-from ..models import LinkEdit, LinkToggle, User, UsernameAlias, as_utc, utcnow
+from ..models import Link, LinkEdit, LinkToggle, User, UsernameAlias, as_utc, utcnow
 from ..qr import DEFAULT_BG, DEFAULT_FG, check_colors, parse_color
 from ..security import hash_password
 from ..tags import clean_tag, parse_tags, prune_tags, set_link_tags, tag_color
 from ..templating import flash, render
 from ..utils import (
+    MAX_BULK,
     parse_click_limit,
     parse_moment,
     parse_preview_message,
@@ -37,30 +41,7 @@ from .dashboard import cache_key, short_url, tag_chips, user_links
 
 router = APIRouter(prefix="/dashboard/bulk")
 
-MAX_BULK = 200  # most links one press of the button may change
 SETTINGS = ("password", "start", "end", "limit", "status", "preview", "alerts", "qr")
-
-
-@router.get("")
-def bulk_page(
-    request: Request,
-    tag: str = Query(""),
-    user: User = Depends(require_user),
-    db: Session = Depends(get_db),
-):
-    links = user_links(db, user, archived=False)
-    tag_name = clean_tag(tag)
-    tag_counts = Counter(t.name for link in links for t in link.tags)
-    shown = [x for x in links if tag_name in {t.name for t in x.tags}] if tag_name else links
-    return render(
-        request, "bulk.html", user,
-        rows=[{"link": x, "short_url": short_url(request, user, x), "tags": tag_chips(x)}
-              for x in shown],
-        tag_name=tag_name, max_bulk=MAX_BULK, email_ready=email_enabled(),
-        qr_fg=DEFAULT_FG, qr_bg=DEFAULT_BG,
-        tag_bar=[{"name": n, "count": c, "color": tag_color(n)}
-                 for n, c in sorted(tag_counts.items())],
-    )
 
 
 def forget_links(db: Session, user: User, slugs: list[str]) -> None:
@@ -72,160 +53,42 @@ def forget_links(db: Session, user: User, slugs: list[str]) -> None:
             cache_delete(cache_key(name, slug))
 
 
-@router.post("")
-def bulk_apply(
+# ---------- the Bulk page: import, and pick the links to edit ----------
+
+@router.get("")
+def bulk_page(
     request: Request,
-    ids: list[int] = Form(default=[]),
-    change_password: str = Form(""), password_action: str = Form("set"),
-    new_password: str = Form(""),
-    change_start: str = Form(""), starts_at: str = Form(""), starts_at_utc: str = Form(""),
-    change_end: str = Form(""), expires_at: str = Form(""), expires_at_utc: str = Form(""),
-    change_limit: str = Form(""), click_limit: str = Form(""),
-    change_status: str = Form(""), status: str = Form("on"),
-    change_preview: str = Form(""), preview: str = Form(""), preview_message: str = Form(""),
-    change_alerts: str = Form(""), alert_limit: str = Form(""), alert_expiry: str = Form(""),
-    alert_clicks: str = Form(""),
-    change_qr: str = Form(""), qr_action: str = Form("set"),
-    qr_fg: str = Form(DEFAULT_FG), qr_bg: str = Form(DEFAULT_BG),
+    tag: str = Query(""),
+    last: str = Query(""),
     user: User = Depends(require_user),
     db: Session = Depends(get_db),
 ):
-    def back(message: str, kind: str = "error", **params):
-        flash(request, message, kind, **params)
-        return RedirectResponse("/dashboard/bulk", status_code=303)
-
-    ticked = {
-        "password": change_password, "start": change_start, "end": change_end,
-        "limit": change_limit, "status": change_status, "preview": change_preview,
-        "alerts": change_alerts, "qr": change_qr,
-    }
-    wants = {name: ticked[name] == "1" for name in SETTINGS}
-    chosen = list(dict.fromkeys(ids))
-    try:
-        require(user, "bulk_edit")
-    except ValueError as e:
-        return back(str(e))
-    if not chosen:
-        return back("Select at least one link first.")
-    if len(chosen) > MAX_BULK:
-        return back("You can change up to {n} links at once.", n=MAX_BULK)
-    if not any(wants.values()):
-        return back("Choose at least one thing to change.")
-    if not rate_limit(f"rl:bulk:{user.id}", 10, 60):
-        return back("Too many attempts. Try again later.")
-
-    # 1. Check every choice once, before any link is touched. A mistake changes nothing.
-    new_hash = start = end = limit = note = fg = bg = None
-    show = reset = on_limit = on_expiry = False
-    try:
-        if wants["password"]:
-            if password_action == "set":
-                new_hash = hash_password(validate_link_password(new_password))
-            elif password_action == "remove":
-                new_hash = None
-            else:
-                raise ValueError("Unknown password option.")
-        if wants["start"]:
-            start = parse_moment(starts_at_utc, starts_at)
-        if wants["end"]:
-            end = parse_moment(expires_at_utc, expires_at, end_of_day=True)
-        if wants["start"] and wants["end"] and start and end and start >= end:
-            raise ValueError("The end time must be after the start time.")
-        if wants["limit"]:
-            limit = parse_click_limit(click_limit)
-            if limit is not None:  # taking a limit off is always allowed; putting one on is not
-                require(user, "click_limit")
-        if wants["preview"]:
-            show = preview == "1"
-            note = parse_preview_message(preview_message) if show else None
-            if show:
-                require(user, "preview")
-        if wants["alerts"]:
-            on_limit, on_expiry = alert_limit == "1", alert_expiry == "1"
-            if on_limit or on_expiry or alerts.parse_alert_clicks(alert_clicks) is not None:
-                require(user, "alerts")
-        if wants["qr"]:
-            reset = qr_action == "reset"  # back to the plain code: always allowed
-            if not reset:
-                fg, bg = parse_color(qr_fg), parse_color(qr_bg)
-                check_colors(fg, bg)
-                if (fg, bg) != (DEFAULT_FG, DEFAULT_BG):
-                    require(user, "qr_style")
-    except ValueError as e:
-        return back(str(e))
-    links = user_links(db, user, chosen)  # only the person's own links can match
-    if not links:
-        return back("Select at least one link first.")
-
-    # 2. Change the links one by one. A link the new settings do not fit is left alone.
-    changed, bad_schedule, bad_alerts, done = 0, 0, 0, []
-    for link in links:
-        new_start = start if wants["start"] else link.starts_at
-        new_end = end if wants["end"] else link.expires_at
-        if (wants["start"] or wants["end"]) and new_start and new_end \
-                and as_utc(new_start) >= as_utc(new_end):
-            bad_schedule += 1
-            continue
-        new_limit = limit if wants["limit"] else link.click_limit
-        alert = (link.alert_limit, link.alert_expiry, link.alert_clicks)
-        if wants["alerts"]:
-            try:
-                alert = alerts.read_alert_settings(
-                    on_limit, on_expiry, alert_clicks, limit=new_limit, end=new_end,
-                    used=link.click_count, old_clicks=link.alert_clicks,
-                )
-            except ValueError:
-                bad_alerts += 1
-                continue
-        alerts.apply_alert_settings(  # whatever changed is armed again, so it can be sent again
-            link, *alert, limit_changed=new_limit != link.click_limit,
-            end_changed=not alerts.same_moment(new_end, link.expires_at),
-        )
-        if wants["password"]:
-            link.password_hash = new_hash
-        if wants["start"]:
-            link.starts_at = start
-        if wants["end"]:
-            link.expires_at = end
-        if wants["limit"] and limit != link.click_limit:  # a new limit starts afresh
-            link.limit_reached_at = None
-            if limit is not None and link.click_count >= limit:
-                link.limit_reached_at = utcnow()
-            link.click_limit = limit
-        if wants["status"] and link.is_active != (status != "off"):
-            link.is_active = status != "off"
-            link.toggles.append(LinkToggle(active=link.is_active))
-        if wants["preview"]:
-            link.preview, link.preview_message = show, note
-        if wants["qr"]:
-            if reset:
-                link.qr_fg = link.qr_bg = link.qr_logo = None
-            else:
-                link.qr_fg = fg if fg != DEFAULT_FG else None
-                link.qr_bg = bg if bg != DEFAULT_BG else None
-        changed += 1
-        done.append(link.slug)
-    db.commit()
-    forget_links(db, user, done)
-
-    if changed:
-        flash(request, "Changed {n} link(s).", "success", n=changed)
+    links = user_links(db, user, archived=False)
+    newest = db.scalar(select(func.max(Link.imported_at)).where(Link.user_id == user.id))
+    from_last = [x for x in links if newest and x.imported_at
+                 and as_utc(x.imported_at) == as_utc(newest)]
+    tag_name = "" if last == "1" else clean_tag(tag)
+    if last == "1":
+        shown = from_last
+    elif tag_name:
+        shown = [x for x in links if tag_name in {t.name for t in x.tags}]
     else:
-        flash(request, "No links were changed.", "warn")
-    if bad_schedule:
-        flash(request, "{n} link(s) were skipped because their start time would not be before "
-                       "their end time.", "warn", n=bad_schedule)
-    if bad_alerts:
-        flash(request, "{n} link(s) were skipped because the alerts you chose do not fit them: "
-                       "an alert needs a click limit or an end time, and a number of clicks must "
-                       "be higher than the clicks so far.", "warn", n=bad_alerts)
-    return RedirectResponse("/dashboard/bulk", status_code=303)
+        shown = links
+    counts = Counter(t.name for link in links for t in link.tags)
+    return render(
+        request, "bulk.html", user,
+        rows=[{"link": x, "short_url": short_url(request, user, x), "tags": tag_chips(x)}
+              for x in shown],
+        tag_name=tag_name, last_on=last == "1", last_count=len(from_last), max_bulk=MAX_BULK,
+        tag_bar=[{"name": n, "count": c, "color": tag_color(n)}
+                 for n, c in sorted(counts.items())],
+    )
 
 
-# ---------- one by one: every link gets its own settings ----------
+# ---------- the editing page ----------
 
 async def read_form(request: Request):
-    """The posted form as it is: this page's fields are named per link (url_12, limit_12 ...)."""
+    """The posted form as it is: the cards' boxes are named per link (url_12, limit_12 ...)."""
     return await request.form()
 
 
@@ -256,42 +119,109 @@ def each_rows(request: Request, user: User, links, posted=None, errors=None):
             "limit": typed.get("limit", link.click_limit if link.click_limit is not None else ""),
             "active": typed.get("active", "1" if link.is_active else "0"),
             "tags": typed.get("tags", ", ".join(t.name for t in link.tags)),
+            "touched": typed.get("touched", ""),
         })
     return rows
 
 
-def each_page(request, user, db, tag="", only=(), posted=None, errors=None, status_code=200):
-    links = user_links(db, user, list(only)) if only else user_links(db, user, archived=False)
-    counts = Counter(t.name for x in links for t in x.tags)
-    tag_name = clean_tag(tag)
-    shown = [x for x in links if tag_name in {t.name for t in x.tags}] if tag_name else links
+def edit_page(request, user, db, ids, posted=None, errors=None, top=None, top_error="",
+              status_code=200):
+    links = user_links(db, user, list(ids))
     return render(
-        request, "bulk_each.html", user, status_code=status_code,
-        rows=each_rows(request, user, shown[:MAX_BULK], posted, errors),
-        more=max(len(shown) - MAX_BULK, 0), max_bulk=MAX_BULK, tag_name=tag_name,
-        only=sorted(only),
-        tag_bar=[{"name": n, "count": c, "color": tag_color(n)} for n, c in sorted(counts.items())],
+        request, "bulk_edit.html", user, status_code=status_code,
+        rows=each_rows(request, user, links, posted, errors),
+        top=top or {}, top_error=top_error, max_bulk=MAX_BULK, email_ready=email_enabled(),
+        qr_fg=DEFAULT_FG, qr_bg=DEFAULT_BG,
     )
 
 
-@router.get("/each")
-def each_get(
+def _ids(raw) -> list[int]:
+    found = []
+    for value in raw:
+        if str(value).isdigit() and int(value) not in found:
+            found.append(int(value))
+    return found[:MAX_BULK]
+
+
+@router.get("/edit")
+def edit_get(
     request: Request,
-    tag: str = Query(""),
     ids: list[int] = Query(default=[]),
     user: User = Depends(require_user),
     db: Session = Depends(get_db),
 ):
-    return each_page(request, user, db, tag, ids[:MAX_BULK])
+    """Several links on one page. A single link goes to its own Edit page, as it always did."""
+    links = user_links(db, user, _ids(ids)) if ids else []
+    if not links:
+        flash(request, "Select at least one link first.", "error")
+        return RedirectResponse("/dashboard/bulk", status_code=303)
+    if len(links) == 1:
+        return RedirectResponse(f"/dashboard/links/{links[0].id}/edit", status_code=303)
+    return edit_page(request, user, db, [x.id for x in links])
 
 
-def read_each_row(user: User, link, form, own_host: str) -> dict:
-    """Check what was posted for one link and return only what differs from what it has now.
+def read_top(user: User, form) -> dict:
+    """Check the 'same for all' settings once. Returns {"on": {...ticked}, <setting>: value}.
+    Raises ValueError, and then nothing at all is saved."""
+    top = {"on": {name for name in SETTINGS if form.get(f"change_{name}") == "1"}}
+    on = top["on"]
+    if "password" in on:
+        action = form.get("password_action", "set")
+        if action == "set":
+            top["password"] = hash_password(validate_link_password(form.get("new_password") or ""))
+        elif action == "remove":
+            top["password"] = None
+        else:
+            raise ValueError("Unknown password option.")
+    if "start" in on:
+        top["start"] = parse_moment(form.get("starts_at_utc") or "", form.get("starts_at") or "")
+    if "end" in on:
+        top["end"] = parse_moment(form.get("expires_at_utc") or "", form.get("expires_at") or "",
+                                  end_of_day=True)
+    if "start" in on and "end" in on and top["start"] and top["end"] \
+            and top["start"] >= top["end"]:
+        raise ValueError("The end time must be after the start time.")
+    if "limit" in on:
+        top["limit"] = parse_click_limit(form.get("click_limit") or "")
+        if top["limit"] is not None:  # taking a limit off is always allowed; putting one on is not
+            require(user, "click_limit")
+    if "status" in on:
+        top["status"] = form.get("status", "on") != "off"
+    if "preview" in on:
+        show = form.get("preview") == "1"
+        top["preview"] = (show, parse_preview_message(form.get("preview_message") or "")
+                          if show else None)
+        if show:
+            require(user, "preview")
+    if "alerts" in on:
+        top["alert_limit"] = form.get("alert_limit") == "1"
+        top["alert_expiry"] = form.get("alert_expiry") == "1"
+        top["alert_clicks"] = form.get("alert_clicks") or ""
+        if top["alert_limit"] or top["alert_expiry"] \
+                or alerts.parse_alert_clicks(top["alert_clicks"]) is not None:
+            require(user, "alerts")
+    if "qr" in on:
+        top["qr_reset"] = form.get("qr_action") == "reset"  # back to the plain code: always ok
+        if not top["qr_reset"]:
+            fg = parse_color(form.get("qr_fg") or DEFAULT_FG)
+            bg = parse_color(form.get("qr_bg") or DEFAULT_BG)
+            check_colors(fg, bg)
+            if (fg, bg) != (DEFAULT_FG, DEFAULT_BG):
+                require(user, "qr_style")
+            top["qr"] = (fg, bg)
+    return top
 
-    A field that is missing (the page had it switched off) means "leave it". Raises ValueError
-    before anything is touched, so a bad row can be skipped without leaving half a change.
+
+def read_row(user: User, link, form, own_host: str, top: dict) -> dict:
+    """What changes for one link: the top settings, then whatever was typed on its card.
+
+    A field the card says was touched by hand (touched_<id>) keeps the card's value; a field
+    that is missing (the page had it switched off) means "leave it". Returns only differences.
+    Raises ValueError before anything is touched, so a bad card can be skipped whole.
     """
-    i, change = link.id, {}
+    i, on, change = link.id, top["on"], {}
+    touched = {x for x in (form.get(f"touched_{i}") or "").split(",") if x}
+
     if f"url_{i}" in form:
         url = (form.get(f"url_{i}") or "").strip()
         if url != link.original_url:
@@ -302,65 +232,113 @@ def read_each_row(user: User, link, form, own_host: str) -> dict:
                 if split_utm(url)[1] != split_utm(link.original_url)[1]:
                     require(user, "utm")
                 change["url"] = url
-    if form.get(f"clear_password_{i}") == "1":
+
+    if "password" in on and "password" not in touched:
+        if top["password"] is not None or link.password_hash:
+            change["password"] = top["password"]
+    elif form.get(f"clear_password_{i}") == "1":
         if link.password_hash:
             change["password"] = None
     elif form.get(f"password_{i}"):
         change["password"] = hash_password(validate_link_password(form.get(f"password_{i}")))
+
     start, end = link.starts_at, link.expires_at
-    if f"start_{i}" in form:
-        moment = parse_moment(form.get(f"start_{i}"), "")
-        if not _same_second(moment, link.starts_at):
-            start = change["start"] = moment
-    if f"end_{i}" in form:
-        moment = parse_moment(form.get(f"end_{i}"), "", end_of_day=True)
-        if not _same_second(moment, link.expires_at):
-            end = change["end"] = moment
-    if ("start" in change or "end" in change) and start and end \
-            and as_utc(start) >= as_utc(end):
+    if "start" in on and "start" not in touched:
+        start = top["start"]
+    elif f"start_{i}" in form:
+        start = parse_moment(form.get(f"start_{i}"), "")
+    if not _same_second(start, link.starts_at):
+        change["start"] = start
+    if "end" in on and "end" not in touched:
+        end = top["end"]
+    elif f"end_{i}" in form:
+        end = parse_moment(form.get(f"end_{i}"), "", end_of_day=True)
+    if not _same_second(end, link.expires_at):
+        change["end"] = end
+    if ("start" in change or "end" in change) and start and end and as_utc(start) >= as_utc(end):
         raise ValueError("The end time must be after the start time.")
-    if f"limit_{i}" in form:
+
+    limit = link.click_limit
+    if "limit" in on and "limit" not in touched:
+        limit = top["limit"]
+    elif f"limit_{i}" in form:
         limit = parse_click_limit(form.get(f"limit_{i}"))
-        if limit != link.click_limit:
+    if limit != link.click_limit:
+        if limit is not None:
             require(user, "click_limit")
-            change["limit"] = limit
-    if f"active_{i}" in form and (form.get(f"active_{i}") != "0") != link.is_active:
-        change["active"] = form.get(f"active_{i}") != "0"
+        change["limit"] = limit
+
+    active = link.is_active
+    if "status" in on and "active" not in touched:
+        active = top["status"]
+    elif f"active_{i}" in form:
+        active = form.get(f"active_{i}") != "0"
+    if active != link.is_active:
+        change["active"] = active
+
     if f"tags_{i}" in form:
         names = parse_tags(form.get(f"tags_{i}"))
         if set(names) != {t.name for t in link.tags}:
             require(user, "tags")
             change["tags"] = names
+
+    # settings that only exist at the top
+    if "preview" in on and top["preview"] != (link.preview, link.preview_message):
+        change["preview"] = top["preview"]
+    if "alerts" in on:
+        current = (link.alert_limit, link.alert_expiry, link.alert_clicks)
+        wanted = alerts.read_alert_settings(
+            top["alert_limit"], top["alert_expiry"], top["alert_clicks"], limit=limit, end=end,
+            used=link.click_count, old_clicks=link.alert_clicks,
+        )
+        if wanted != current:
+            change["alerts"] = wanted
+    if "qr" in on:
+        if top["qr_reset"]:
+            if link.qr_fg or link.qr_bg or link.qr_logo:
+                change["qr"] = (None, None, True)
+        else:
+            fg = top["qr"][0] if top["qr"][0] != DEFAULT_FG else None
+            bg = top["qr"][1] if top["qr"][1] != DEFAULT_BG else None
+            if (fg, bg) != (link.qr_fg, link.qr_bg):
+                change["qr"] = (fg, bg, False)
     return change
 
 
-@router.post("/each")
-def each_save(
+@router.post("/edit")
+def edit_save(
     request: Request,
     form=Depends(read_form),
     user: User = Depends(require_user),
     db: Session = Depends(get_db),
 ):
-    wanted = []
-    for raw in form.getlist("ids"):
-        if str(raw).isdigit() and int(raw) not in wanted:
-            wanted.append(int(raw))
-    only = wanted[:MAX_BULK]
+    ids = _ids(form.getlist("ids"))
+    typed_top = {k: form.get(k) for k in form.keys() if not k.endswith(tuple("0123456789"))}
     try:
         require(user, "bulk_edit")
     except ValueError as e:
         flash(request, str(e), "error")
-        return RedirectResponse("/dashboard/bulk/each", status_code=303)
+        return RedirectResponse("/dashboard/bulk", status_code=303)
+    if not ids:
+        flash(request, "Select at least one link first.", "error")
+        return RedirectResponse("/dashboard/bulk", status_code=303)
+    back = "/dashboard/bulk/edit?" + urlencode([("ids", i) for i in ids])
     if not rate_limit(f"rl:bulk:{user.id}", 10, 60):
         flash(request, "Too many attempts. Try again later.", "error")
-        return RedirectResponse("/dashboard/bulk/each", status_code=303)
+        return RedirectResponse(back, status_code=303)
 
     lang = get_lang(request)
+    try:
+        top = read_top(user, form)
+    except ValueError as e:  # a mistake at the top: nothing is saved, and the page says so
+        return edit_page(request, user, db, ids, top=typed_top, top_error=translate(lang, str(e)),
+                         status_code=400)
+
     own_host = request.url.hostname or ""
     changed, errors, posted, done = 0, {}, {}, []
-    for link in user_links(db, user, only):  # only the person's own links can match
+    for link in user_links(db, user, ids):  # only the person's own links can match
         try:
-            change = read_each_row(user, link, form, own_host)
+            change = read_row(user, link, form, own_host, top)
             if "tags" in change:  # first: it can still refuse, and nothing is touched yet
                 set_link_tags(db, user, link, change["tags"])
                 db.flush()
@@ -368,17 +346,16 @@ def each_save(
             errors[link.id] = translate(lang, str(e))
             posted[link.id] = {
                 k: form.get(f"{k}_{link.id}")
-                for k in ("url", "start", "end", "limit", "active", "tags")
+                for k in ("url", "start", "end", "limit", "active", "tags", "touched")
                 if f"{k}_{link.id}" in form
             }
             continue
         if not change:
             continue
         limit = change.get("limit", link.click_limit)
-        end = change.get("end", link.expires_at)
+        alert = change.get("alerts", (link.alert_limit, link.alert_expiry, link.alert_clicks))
         alerts.apply_alert_settings(  # a new limit or end time arms its alert again
-            link, link.alert_limit, link.alert_expiry, link.alert_clicks,
-            limit_changed="limit" in change, end_changed="end" in change,
+            link, *alert, limit_changed="limit" in change, end_changed="end" in change,
         )
         if "url" in change:  # remember where it used to go (shown in the activity log)
             link.edits.append(LinkEdit(old_url=link.original_url, new_url=change["url"]))
@@ -388,7 +365,7 @@ def each_save(
         if "start" in change:
             link.starts_at = change["start"]
         if "end" in change:
-            link.expires_at = end
+            link.expires_at = change["end"]
         if "limit" in change:  # a new limit starts afresh
             link.limit_reached_at = None
             if limit is not None and link.click_count >= limit:
@@ -397,6 +374,12 @@ def each_save(
         if "active" in change:
             link.is_active = change["active"]
             link.toggles.append(LinkToggle(active=link.is_active))
+        if "preview" in change:
+            link.preview, link.preview_message = change["preview"]
+        if "qr" in change:
+            link.qr_fg, link.qr_bg, reset = change["qr"]
+            if reset:
+                link.qr_logo = None
         changed += 1
         done.append(link.slug)
     db.flush()
@@ -408,9 +391,9 @@ def each_save(
         flash(request, "Saved {n} link(s).", "success", n=changed)
     else:
         flash(request, "Nothing was changed.", "warn")
-    if errors:
-        flash(request, "{n} link(s) were not saved. The reason is written on each one below.",
-              "warn", n=len(errors))
-    subset = form.get("subset") == "1"  # the page was opened for some links only (after an import)
-    return each_page(request, user, db, form.get("tag") or "", only if subset else (),
-                     posted=posted, errors=errors, status_code=400 if errors else 200)
+    if not errors:
+        return RedirectResponse(back, status_code=303)  # a clean page, showing what was saved
+    flash(request, "{n} link(s) were not saved. The reason is written on each one below.",
+          "warn", n=len(errors))
+    return edit_page(request, user, db, ids, posted=posted, errors=errors, top=typed_top,
+                     status_code=400)

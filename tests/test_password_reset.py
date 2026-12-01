@@ -251,7 +251,7 @@ def test_made_up_and_damaged_links_are_refused(visitor, outbox):
     for bad in (
         "/reset-password/garbage",
         "/reset-password/a.b.c",
-        good[:-1] + ("A" if good[-1] != "A" else "B"),            # one character changed
+        good[:-5] + ("A" if good[-5] != "A" else "B") + good[-4:],   # one character changed
         forged({"u": 1, "f": "x"}, salt="something-else"),
         forged("not a dict"),
         forged({"u": 999, "f": "x"}),                             # right signature, wrong person

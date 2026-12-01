@@ -342,10 +342,6 @@ MESSAGES = {
     "Ladybug": "लेडीबग", "Bee": "मधुमक्खी", "Parrot": "तोता", "Crocodile": "मगरमच्छ", "Whale": "व्हेल",
     "Sloth": "स्लॉथ",
     # ---- selection toolbar: edit / compare stats ----
-    "Select one link to edit it.":
-        "संपादित करने के लिए एक लिंक चुनें।",
-    "Select exactly one link to edit.":
-        "संपादित करने के लिए ठीक एक लिंक चुनें।",
     "You can compare up to {n} links at a time.":
         "आप एक बार में अधिकतम {n} लिंक की तुलना कर सकते हैं।",
     "Compare links":
@@ -1059,24 +1055,10 @@ MESSAGES = {
     "Your short link {link} will stop working on {when}.\n\nTo keep it going, move its end time here:\n{edit}\n\nYou get this email because you turned on alerts for this link. You can turn them off on the same page.":
         "आपका छोटा लिंक {link} {when} को काम करना बंद कर देगा।\n\nइसे चालू रखने के लिए यहाँ इसका समाप्ति समय आगे बढ़ाएँ:\n{edit}\n\nआपको यह ईमेल इसलिए मिला है क्योंकि आपने इस लिंक के लिए अलर्ट चालू किए थे। आप उन्हें इसी पेज पर बंद कर सकते हैं।",
     # ---- bulk page ----
-    "1. Choose the links":
-        "1. लिंक चुनें",
-    "2. Choose what to change":
-        "2. चुनें क्या बदलना है",
-    "Add many links from a file, or change the same setting on many links at once.":
-        "फ़ाइल से कई लिंक जोड़ें, या कई लिंक पर एक ही सेटिंग एक साथ बदलें।",
     "Bulk":
         "बल्क",
-    "Change many links at once":
-        "कई लिंक एक साथ बदलें",
-    "Change the selected links":
-        "चुने हुए लिंक बदलें",
     "Change this":
         "यह बदलें",
-    "Changed {n} link(s).":
-        "{n} लिंक बदल दिए गए।",
-    "Choose at least one thing to change.":
-        "कम से कम एक चीज़ चुनें जिसे बदलना है।",
     "Do not show a preview page":
         "पूर्वावलोकन पेज न दिखाएँ",
     "End time":
@@ -1087,10 +1069,6 @@ MESSAGES = {
         "सीमा हटाने के लिए बॉक्स खाली छोड़ें।",
     "Leave the box empty to remove the start time.":
         "शुरू होने का समय हटाने के लिए बॉक्स खाली छोड़ें।",
-    "No links were changed.":
-        "कोई लिंक नहीं बदला गया।",
-    "Pick the links, then tick Change this next to each setting you want to change. Settings you leave unticked stay as they are.":
-        "लिंक चुनें, फिर जिस सेटिंग को बदलना है उसके आगे \"यह बदलें\" पर टिक करें। जिन सेटिंग पर टिक नहीं करते वे जैसी हैं वैसी ही रहती हैं।",
     "QR colours":
         "QR के रंग",
     "Select all":
@@ -1111,47 +1089,54 @@ MESSAGES = {
         "{n} लिंक चुना गया।",
     "{n} links selected.":
         "{n} लिंक चुने गए।",
-    "{n} link(s) were skipped because the alerts you chose do not fit them: an alert needs a click limit or an end time, and a number of clicks must be higher than the clicks so far.":
-        "{n} लिंक छोड़ दिए गए क्योंकि आपके चुने अलर्ट उन पर फिट नहीं बैठते: अलर्ट के लिए क्लिक सीमा या समाप्ति का समय चाहिए, और क्लिक की संख्या अब तक के क्लिक से ज़्यादा होनी चाहिए।",
-    "{n} link(s) were skipped because their start time would not be before their end time.":
-        "{n} लिंक छोड़ दिए गए क्योंकि उनका शुरू होने का समय समाप्त होने के समय से पहले नहीं रहता।",
-    "Change the same setting on many links at once.":
-        "कई लिंक पर एक ही सेटिंग एक साथ बदलें।",
-    "Open Bulk in the top bar and tick the links you want to change. Press a tag first to see only its links.":
-        "ऊपर की पट्टी में \"बल्क\" खोलें और जिन लिंक को बदलना है उन पर टिक करें। सिर्फ़ किसी टैग के लिंक देखने के लिए पहले उस टैग को दबाएँ।",
-    "Tick Change this next to each setting you want to change, then fill it in. Settings you leave unticked stay as they are.":
-        "जिस सेटिंग को बदलना है उसके आगे \"यह बदलें\" पर टिक करें, फिर उसे भरें। जिन सेटिंग पर टिक नहीं करते वे जैसी हैं वैसी ही रहती हैं।",
-    "Press Change the selected links. You are asked to confirm first, and links the new settings do not fit are skipped and counted.":
-        "\"चुने हुए लिंक बदलें\" दबाएँ। पहले आपसे पक्का करने को कहा जाता है, और जिन लिंक पर नई सेटिंग फिट नहीं बैठती उन्हें छोड़कर गिन लिया जाता है।",
     # ---- bulk: one by one ----
-    "Edit these links one by one":
-        "इन लिंक को एक-एक करके बदलें",
-    "Give each link its own settings. Change only what you need, then press Save all links. Links you do not touch stay as they are.":
-        "हर लिंक को उसकी अपनी सेटिंग दें। सिर्फ़ वही बदलें जो ज़रूरी है, फिर \"सभी लिंक सहेजें\" दबाएँ। जिन लिंक को आप नहीं छूते वे जैसे हैं वैसे ही रहते हैं।",
     "Leave empty to keep it":
         "रखने के लिए खाली छोड़ें",
     "Nothing was changed.":
         "कुछ भी नहीं बदला गया।",
-    "One by one":
-        "एक-एक करके",
-    "Only the first {n} links are shown. Press a tag to narrow the list.":
-        "सिर्फ़ पहले {n} लिंक दिख रहे हैं। सूची छोटी करने के लिए कोई टैग दबाएँ।",
-    "Same for all links":
-        "सभी लिंक के लिए एक जैसा",
     "Save all links":
         "सभी लिंक सहेजें",
     "Saved {n} link(s).":
         "{n} लिंक सहेजे गए।",
-    "Show all my links":
-        "मेरे सभी लिंक दिखाएँ",
-    "Showing only the links you chose.":
-        "सिर्फ़ वही लिंक दिख रहे हैं जो आपने चुने।",
     "Switched off":
         "बंद",
     "Switched on":
         "चालू",
     "{n} link(s) were not saved. The reason is written on each one below.":
         "{n} लिंक सहेजे नहीं गए। कारण नीचे हर लिंक पर लिखा है।",
-    "For different settings on each link, open One by one, change the boxes on any link and press Save all links.":
-        "हर लिंक पर अलग सेटिंग के लिए \"एक-एक करके\" खोलें, किसी भी लिंक के बॉक्स बदलें और \"सभी लिंक सहेजें\" दबाएँ।",
+    # ---- bulk: edit several links on one page ----
+    "Add many links from a file, or pick links to edit together.":
+        "फ़ाइल से कई लिंक जोड़ें, या साथ में बदलने के लिए लिंक चुनें।",
+    "At the top, tick Change this next to each setting you want to give to all the links, then fill it in. The boxes of every link below fill in at once.":
+        "ऊपर, जिस सेटिंग को सभी लिंक को देना है उसके आगे \"यह बदलें\" पर टिक करें, फिर उसे भरें। नीचे हर लिंक के बॉक्स एक साथ भर जाते हैं।",
+    "Below, change anything on a single link. What you type on a link always wins over the top.":
+        "नीचे किसी भी एक लिंक पर कुछ भी बदलें। किसी लिंक पर आप जो लिखते हैं वही हमेशा ऊपर की सेटिंग से आगे रहता है।",
+    "Change many links together: the same setting on all of them, and different settings on single links.":
+        "कई लिंक साथ में बदलें: सभी पर एक ही सेटिंग, और अलग-अलग लिंक पर अलग सेटिंग।",
+    "Edit many links":
+        "कई लिंक बदलें",
+    "Edit selected":
+        "चुने हुए संपादित करें",
+    "Edit several links":
+        "कई लिंक संपादित करें",
+    "Edit these links":
+        "इन लिंक को संपादित करें",
+    "Last import":
+        "पिछला आयात",
+    "Link by link":
+        "हर लिंक अलग से",
+    "Press Save all links. You are asked to confirm when the top is used, and a link that cannot take the new settings shows the reason on its own card.":
+        "\"सभी लिंक सहेजें\" दबाएँ। जब ऊपर की सेटिंग इस्तेमाल होती है तब पहले आपसे पक्का करने को कहा जाता है, और जिस लिंक पर नई सेटिंग नहीं बैठती उसके कार्ड पर कारण लिखा आता है।",
+    "Same for all selected links":
+        "चुने हुए सभी लिंक के लिए एक जैसा",
+    "Select one or more links to edit them.":
+        "संपादित करने के लिए एक या अधिक लिंक चुनें।",
+    "Set the same thing on all of them at the top, then change single links below. What you type on a link is never overwritten by the top.":
+        "ऊपर सभी पर एक ही चीज़ सेट करें, फिर नीचे अलग-अलग लिंक बदलें। किसी लिंक पर आप जो लिखते हैं उसे ऊपर की सेटिंग कभी नहीं बदलती।",
+    "Tick Change this next to each setting you want to give to all the links below. Settings you leave unticked stay as they are.":
+        "जिस सेटिंग को नीचे के सभी लिंक को देना है उसके आगे \"यह बदलें\" पर टिक करें। जिन सेटिंग पर टिक नहीं करते वे जैसी हैं वैसी ही रहती हैं।",
+    "Tick links on the dashboard and press Edit, or open Bulk in the top bar and press Edit selected. After an import, press Edit these links.":
+        "डैशबोर्ड पर लिंक चुनकर \"संपादित करें\" दबाएँ, या ऊपर की पट्टी में \"बल्क\" खोलकर \"चुने हुए संपादित करें\" दबाएँ। आयात के बाद \"इन लिंक को संपादित करें\" दबाएँ।",
+    "Tick the links you want to change, then press Edit selected. You can give them all the same settings, and still change single links.":
+        "जिन लिंक को बदलना है उन पर टिक करें, फिर \"चुने हुए संपादित करें\" दबाएँ। आप सभी को एक जैसी सेटिंग दे सकते हैं, और फिर भी अलग-अलग लिंक बदल सकते हैं।",
 }

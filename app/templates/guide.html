@@ -118,11 +118,11 @@
     <li>{{ _("On the Edit page, open QR code to choose colours and a logo, and download the code as PNG or SVG.") }}</li>
   {% endcall %}
 
-  {% call feature('bulk', _("Bulk"), _("Change the same setting on many links at once.")) %}
-    <li>{{ _("Open Bulk in the top bar and tick the links you want to change. Press a tag first to see only its links.") }}</li>
-    <li>{{ _("Tick Change this next to each setting you want to change, then fill it in. Settings you leave unticked stay as they are.") }}</li>
-    <li>{{ _("Press Change the selected links. You are asked to confirm first, and links the new settings do not fit are skipped and counted.") }}</li>
-    <li>{{ _("For different settings on each link, open One by one, change the boxes on any link and press Save all links.") }}</li>
+  {% call feature('bulk', _("Bulk"), _("Change many links together: the same setting on all of them, and different settings on single links.")) %}
+    <li>{{ _("Tick links on the dashboard and press Edit, or open Bulk in the top bar and press Edit selected. After an import, press Edit these links.") }}</li>
+    <li>{{ _("At the top, tick Change this next to each setting you want to give to all the links, then fill it in. The boxes of every link below fill in at once.") }}</li>
+    <li>{{ _("Below, change anything on a single link. What you type on a link always wins over the top.") }}</li>
+    <li>{{ _("Press Save all links. You are asked to confirm when the top is used, and a link that cannot take the new settings shows the reason on its own card.") }}</li>
   {% endcall %}
 
   {% call feature('data', _("Import and export"), _("Move your links in and out with a spreadsheet file.")) %}

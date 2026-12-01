@@ -125,6 +125,7 @@ def import_links(
     db: Session, user: User, rows: list[tuple[int, dict[str, str]]], lang: str, own_host: str
 ) -> ImportResult:
     result = ImportResult()
+    batch = utcnow()  # the same moment on every link made now: this is what "Last import" finds
     taken = set(db.scalars(select(Link.slug).where(Link.user_id == user.id)))
     for number, row in rows:
         try:
@@ -139,6 +140,7 @@ def import_links(
             link = Link(
                 user_id=user.id, slug=slug, original_url=values["url"], starts_at=values["start"],
                 expires_at=values["end"], click_limit=values["limit"], is_active=values["active"],
+                imported_at=batch,
             )
             with db.begin_nested():  # a failing row undoes only itself
                 set_link_tags(db, user, link, values["names"])

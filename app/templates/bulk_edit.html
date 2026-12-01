@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}{{ _("Edit several links") }} · Link Shortener{% endblock %}
+
+{# One setting at the top: a "Change this" box and, under it, the choices. They stay switched off until it is ticked. #}
+{% macro setting(name, title, top, off=False) -%}
+<fieldset class="bs" data-bs>
+  <legend><label class="check"><input type="checkbox" name="change_{{ name }}" value="1" class="bs-toggle" {% if top.get('change_' ~ name) == '1' %}checked{% endif %} {% if off %}disabled{% endif %}> {{ _("Change this") }}: <strong>{{ title }}</strong></label></legend>
+  <div class="bs-body">{{ caller() }}</div>
+</fieldset>
+{%- endmacro %}
+
+{% block content %}
+{% set bulk_on = can('bulk_edit') %}
+<p class="backbar"><a class="btn small ghost" href="/dashboard">{{ _("← All links") }}</a></p>
+<h1>{{ _("Edit several links") }}</h1>
+<p class="muted">{{ _("Set the same thing on all of them at the top, then change single links below. What you type on a link is never overwritten by the top.") }}</p>
+{% if not bulk_on %}<p class="lock-note">{{ icon('lock') }}{{ _("This feature is part of a paid plan.") }}</p>{% endif %}
+{% if top_error %}<div class="flash error" role="alert">{{ top_error }}</div>{% endif %}
+
+<form method="post" action="/dashboard/bulk/edit" id="edit-form" data-max="{{ max_bulk }}" {% if not bulk_on %}data-locked="1"{% endif %}
+      data-confirm="{{ _('This will change {n} link(s). Continue?', n='{n}') }}">
+
+  <section class="panel">
+    <details class="bulk-top" open>
+      <summary><h2>{{ _("Same for all selected links") }}</h2></summary>
+      <p class="muted">{{ _("Tick Change this next to each setting you want to give to all the links below. Settings you leave unticked stay as they are.") }}</p>
+      <div class="bs-grid">
+        {% call setting('password', _("Password"), top, not bulk_on) %}
+          <label class="check"><input type="radio" name="password_action" value="set" {% if top.get('password_action') != 'remove' %}checked{% endif %}> {{ _("Set a password") }}</label>
+          <input type="password" name="new_password" maxlength="72" autocomplete="new-password" aria-label="{{ _('New password') }}" placeholder="{{ _('Visitors must enter it') }}">
+          <label class="check"><input type="radio" name="password_action" value="remove" {% if top.get('password_action') == 'remove' %}checked{% endif %}> {{ _("Remove the password") }}</label>
+        {% endcall %}
+
+        {% call setting('start', _("Start time"), top, not bulk_on) %}
+          <label>{{ _("Starts at") }}
+            <input type="datetime-local" class="each-dt" data-target="starts_at_utc">
+            <input type="hidden" name="starts_at_utc" value="{{ top.get('starts_at_utc', '') }}">
+          </label>
+          <small class="field-note">{{ _("Leave the box empty to remove the start time.") }}</small>
+        {% endcall %}
+
+        {% call setting('end', _("End time"), top, not bulk_on) %}
+          <label>{{ _("Ends at") }}
+            <input type="datetime-local" class="each-dt" data-target="expires_at_utc">
+            <input type="hidden" name="expires_at_utc" value="{{ top.get('expires_at_utc', '') }}">
+          </label>
+          <small class="field-note">{{ _("Leave the box empty to remove the end time.") }}</small>
+        {% endcall %}
+
+        {% call setting('limit', _("Click limit"), top, not (bulk_on and can('click_limit'))) %}
+          <label>{{ _("Maximum clicks") }}
+            <input name="click_limit" value="{{ top.get('click_limit', '') }}" inputmode="numeric" maxlength="9" autocomplete="off" placeholder="{{ _('No limit') }}" {% if not can('click_limit') %}disabled data-locked="1"{% endif %}>
+          </label>
+          <small class="field-note">{{ _("Leave the box empty to remove the limit.") }}</small>
+          {% if not can('click_limit') %}<small class="lock-note">{{ icon('lock') }}{{ _("This feature is part of a paid plan.") }}</small>{% endif %}
+        {% endcall %}
+
+        {% call setting('status', _("Status"), top, not bulk_on) %}
+          <label class="check"><input type="radio" name="status" value="on" {% if top.get('status') != 'off' %}checked{% endif %}> {{ _("Switch the links on") }}</label>
+          <label class="check"><input type="radio" name="status" value="off" {% if top.get('status') == 'off' %}checked{% endif %}> {{ _("Switch the links off") }}</label>
+        {% endcall %}
+
+        {% call setting('preview', _("Preview page"), top, not (bulk_on and can('preview'))) %}
+          <label class="check"><input type="radio" name="preview" value="1" {% if top.get('preview') != '0' %}checked{% endif %} {% if not can('preview') %}disabled data-locked="1"{% endif %}> {{ _("Show a preview page before redirecting") }}</label>
+          <input name="preview_message" value="{{ top.get('preview_message', '') }}" maxlength="200" autocomplete="off" aria-label="{{ _('Message for visitors') }}" placeholder="{{ _('A message for visitors (optional)') }}" {% if not can('preview') %}disabled data-locked="1"{% endif %}>
+          <label class="check"><input type="radio" name="preview" value="0" {% if top.get('preview') == '0' %}checked{% endif %}> {{ _("Do not show a preview page") }}</label>
+          {% if not can('preview') %}<small class="lock-note">{{ icon('lock') }}{{ _("This feature is part of a paid plan.") }}</small>{% endif %}
+        {% endcall %}
+
+        {% set alerts_on = email_ready and can('alerts') %}
+        {% call setting('alerts', _("Email alerts"), top, not (bulk_on and alerts_on)) %}
+          <label class="check"><input type="checkbox" name="alert_limit" value="1" {% if top.get('alert_limit') == '1' %}checked{% endif %} {% if not alerts_on %}disabled data-locked="1"{% endif %}> {{ _("When the click limit is reached") }}</label>
+          <label class="check"><input type="checkbox" name="alert_expiry" value="1" {% if top.get('alert_expiry') == '1' %}checked{% endif %} {% if not alerts_on %}disabled data-locked="1"{% endif %}> {{ _("About a day before the link ends") }}</label>
+          <label class="alert-clicks">{{ _("When it reaches this many clicks") }}
+            <input name="alert_clicks" value="{{ top.get('alert_clicks', '') }}" inputmode="numeric" maxlength="9" autocomplete="off" placeholder="{{ _('e.g. {example}', example='100') }}" {% if not alerts_on %}disabled data-locked="1"{% endif %}>
+          </label>
+          {% if not email_ready %}<small class="lock-note">{{ icon('lock') }}{{ _("Email alerts need email sending, which is not set up on this server yet.") }}</small>
+          {% elif not can('alerts') %}<small class="lock-note">{{ icon('lock') }}{{ _("This feature is part of a paid plan.") }}</small>{% endif %}
+        {% endcall %}
+
+        {% call setting('qr', _("QR colours"), top, not bulk_on) %}
+          <label class="check"><input type="radio" name="qr_action" value="set" {% if top.get('qr_action') != 'reset' %}checked{% endif %}> {{ _("Use these colours") }}</label>
+          <div class="color-row">
+            <label>{{ _("Code colour") }}<input type="color" name="qr_fg" value="{{ top.get('qr_fg', qr_fg) }}" {% if not can('qr_style') %}disabled data-locked="1"{% endif %}></label>
+            <label>{{ _("Background colour") }}<input type="color" name="qr_bg" value="{{ top.get('qr_bg', qr_bg) }}" {% if not can('qr_style') %}disabled data-locked="1"{% endif %}></label>
+          </div>
+          <label class="check"><input type="radio" name="qr_action" value="reset" {% if top.get('qr_action') == 'reset' %}checked{% endif %}> {{ _("Back to the plain code") }}</label>
+          {% if not can('qr_style') %}<small class="lock-note">{{ icon('lock') }}{{ _("This feature is part of a paid plan.") }}</small>{% endif %}
+        {% endcall %}
+      </div>
+    </details>
+  </section>
+
+  <h2 class="each-title">{{ _("Link by link") }}</h2>
+  {% for row in rows %}
+  {% set id = row.link.id %}
+  <fieldset class="each{{ ' bad' if row.error }}" {% if not bulk_on %}disabled{% endif %}>
+    <input type="hidden" name="ids" value="{{ id }}">
+    <input type="hidden" name="touched_{{ id }}" value="{{ row.touched }}">
+    <legend><span class="mono">{{ row.short_url }}</span></legend>
+    {% if row.error %}<p class="each-error" role="alert">{{ row.error }}</p>{% endif %}
+    <div class="each-grid">
+      <label class="each-wide">{{ _("Destination") }}
+        <input name="url_{{ id }}" value="{{ row.url }}" inputmode="url" autocomplete="off" spellcheck="false">
+      </label>
+
+      <label>{{ _("Password") }}
+        <input type="password" name="password_{{ id }}" maxlength="72" autocomplete="new-password"
+               placeholder="{{ _('Leave empty to keep it') if row.has_password else _('No password') }}">
+        {% if row.has_password %}<span class="check"><input type="checkbox" name="clear_password_{{ id }}" value="1"> {{ _("Remove the password") }}</span>{% endif %}
+      </label>
+
+      <label>{{ _("Start time") }}
+        <input type="datetime-local" class="each-dt" data-target="start_{{ id }}">
+        <input type="hidden" name="start_{{ id }}" value="{{ row.start }}">
+      </label>
+
+      <label>{{ _("End time") }}
+        <input type="datetime-local" class="each-dt" data-target="end_{{ id }}">
+        <input type="hidden" name="end_{{ id }}" value="{{ row.end }}">
+      </label>
+
+      <label>{{ _("Click limit") }}
+        <input name="limit_{{ id }}" value="{{ row.limit }}" inputmode="numeric" maxlength="9" autocomplete="off" placeholder="{{ _('No limit') }}" {% if not can('click_limit') %}disabled{% endif %}>
+      </label>
+
+      <label>{{ _("Status") }}
+        <select name="active_{{ id }}">
+          <option value="1" {% if row.active != '0' %}selected{% endif %}>{{ _("Switched on") }}</option>
+          <option value="0" {% if row.active == '0' %}selected{% endif %}>{{ _("Switched off") }}</option>
+        </select>
+      </label>
+
+      <label>{{ _("Tags") }}
+        <input name="tags_{{ id }}" value="{{ row.tags }}" maxlength="200" autocomplete="off" placeholder="{{ _('e.g. work, school') }}" {% if not can('tags') %}disabled{% endif %}>
+      </label>
+    </div>
+  </fieldset>
+  {% endfor %}
+  <div class="each-save"><button class="btn" type="submit" id="edit-save" {% if not bulk_on %}disabled{% endif %}>{{ _("Save all links") }}</button></div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+  <script src="/static/bulk.js?v={{ js_version }}" defer></script>
+{% endblock %}

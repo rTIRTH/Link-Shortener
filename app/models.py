@@ -126,6 +126,8 @@ class Link(Base):
     qr_logo: Mapped[bytes | None] = deferred(mapped_column(LargeBinary, nullable=True))
     # Archived links are hidden from the dashboard list but keep working and keep their stats.
     archived_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    # Links made by one CSV import all carry the same time here, so "Last import" can find them.
+    imported_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     # Email alerts to the owner (see app/alerts.py): what they asked to hear about ...
     alert_limit: Mapped[bool] = mapped_column(Boolean, default=False, server_default="0")
     alert_expiry: Mapped[bool] = mapped_column(Boolean, default=False, server_default="0")

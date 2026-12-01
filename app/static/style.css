@@ -814,3 +814,12 @@ input[type="color"] { width: 56px; height: 38px; padding: 2px; border-radius: 8p
 :root[data-scheme="classic"], :root[data-scheme="neon"] {
   --ring-fill: initial; --danger-ring: initial; --danger-bg: initial; --ring: 1.5px;
 }
+
+/* ---- Bulk: the "same for all" part at the top of the editing page can be folded away ---- */
+.bulk-top > summary { cursor: pointer; list-style: none; }
+.bulk-top > summary::-webkit-details-marker { display: none; }
+.bulk-top > summary h2 { display: inline; margin: 0; }
+.bulk-top > summary::before { content: "\25B8\00a0"; color: var(--accent); }
+.bulk-top[open] > summary::before { content: "\25BE\00a0"; }
+.bulk-top > .muted { margin: 8px 0 14px; }
+.each-title { margin: 22px 0 12px; font-size: 1.15rem; }

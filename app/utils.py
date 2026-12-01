@@ -113,6 +113,7 @@ def parse_preview_message(raw: str | None) -> str | None:
 
 
 MAX_CLICK_LIMIT = 1_000_000
+MAX_BULK = 200  # most links the Bulk pages (and the dashboard's Edit button) handle at once
 
 
 def parse_click_limit(raw: str | None) -> int | None:

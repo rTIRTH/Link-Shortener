@@ -1,4 +1,4 @@
-"""Bulk > One by one: every link has its own settings, saved together."""
+"""Bulk > Edit several links: the cards, one for every link, saved together."""
 import re
 from datetime import timedelta
 from html.parser import HTMLParser
@@ -14,7 +14,7 @@ from tests.conftest import register
 
 PAID = "This feature is part of a paid plan."
 URL = "https://example.com/"
-PAGE = "/dashboard/bulk/each"
+PAGE = "/dashboard/bulk/edit"
 
 
 class FormFields(HTMLParser):
@@ -27,7 +27,7 @@ class FormFields(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
-        if tag == "form" and a.get("id") == "each-form":
+        if tag == "form" and a.get("id") == "edit-form":
             self._in_form = True
         if not self._in_form:
             return
@@ -89,26 +89,38 @@ def form(pairs):
     return data
 
 
-def posted(client, url=PAGE):
+def edit_url(app, slugs=None):
+    """The editing page for these links (all of them if none are named)."""
+    with app.state.session_factory() as db:
+        query = db.query(Link.id, Link.slug).order_by(Link.id)
+        ids = [i for i, slug in query if slugs is None or slug in slugs]
+    return PAGE + "?" + "&".join(f"ids={i}" for i in ids)
+
+
+def posted(client, url):
     """The page's own fields, as (name, value) pairs - exactly what pressing Save would send."""
     parser = FormFields()
     parser.feed(client.get(url).text)
     return parser.fields
 
 
-def save(client, app, changes=None, url=PAGE, **extra):
-    """Press Save: post the page as it is, with `changes` = {slug: {field: value}} on top."""
-    fields = posted(client, url)
+def save(client, app, changes=None, slugs=None, **extra):
+    """Press Save: post the page as it is, with `changes` = {slug: {field: value}} on top.
+    A clean save redirects back to the page, so the page that comes back is returned."""
+    fields = posted(client, edit_url(app, slugs))
     for slug, edits in (changes or {}).items():
         for field, value in edits.items():
             name = f"{field}_{lid(app, slug)}"
             fields = [(n, v) for (n, v) in fields if n != name] + [(name, value)]
     fields += list(extra.items())
-    return client.post(PAGE, data=form(fields))
+    r = client.post(PAGE, data=form(fields))
+    if r.status_code == 303 and r.headers["location"].startswith(PAGE):
+        r = client.get(r.headers["location"])
+    return r
 
 
-def said(client, url=PAGE):
-    return client.get(url).text
+def said(client, app, slugs=None):
+    return client.get(edit_url(app, slugs)).text
 
 
 @pytest.fixture()
@@ -122,24 +134,24 @@ def three(alice, app):
 # ================= the page =================
 
 def test_the_page_needs_an_account(make_client):
-    assert make_client().get(PAGE).status_code in (303, 401)
+    assert make_client().get(PAGE + "?ids=1&ids=2").status_code in (303, 401)
 
 
 def test_every_link_gets_its_own_boxes(three, app):
-    page = said(three)
+    page = said(three, app)
     for slug in ("one", "two", "three"):
         i = lid(app, slug)
-        for name in ("url", "start", "end", "limit", "active", "tags"):
+        for name in ("url", "start", "end", "limit", "active", "tags", "touched"):
             assert f'name="{name}_{i}"' in page, (slug, name)
         assert f'name="password_{i}"' in page
-    assert page.count('name="ids"') == 3 and "Save all links" in page
+    assert page.count('name="ids"') == 3 and "Save all links" in page and "Link by link" in page
 
 
 def test_the_boxes_show_what_each_link_has_now(three, app):
     make(three, "rich", click_limit="5", tags="work, sale", link_password="secret-1",
          expires_at_utc="2027-06-30T10:30:00+00:00", starts_at_utc="2027-01-02T03:04:05+00:00")
     three.post(f"/dashboard/links/{lid(app, 'two')}/toggle", data={"active": "0"})
-    page = said(three)
+    page = said(three, app)
     i = lid(app, "rich")
     assert f'name="limit_{i}" value="5"' in page
     assert f'name="tags_{i}" value="sale, work"' in page \
@@ -152,43 +164,29 @@ def test_the_boxes_show_what_each_link_has_now(three, app):
     assert re.search(rf'name="active_{lid(app, "two")}">.*?<option value="0" selected>', page, re.S)
 
 
-def test_only_my_active_links_are_listed(three, app, make_client):
+def test_only_the_chosen_links_appear_and_nobody_elses(three, app, make_client):
     bob = make_client()
     register(bob, "bobby")
     make(bob, "bobs")
-    three.post("/dashboard/links/archive", data={"ids": [lid(app, "three")], "action": "archive"})
-    three.get("/dashboard")
-    page = said(three)
-    assert "/alice/one<" in page and "/alice/three<" not in page and "bobs" not in page
+    mine, two, his = lid(app, "one"), lid(app, "two"), lid(app, "bobs")
+    page = three.get(f"{PAGE}?ids={mine}&ids={two}&ids={his}").text
+    assert page.count('name="ids"') == 2 and "/alice/one<" in page and "/alice/two<" in page
+    assert "/alice/three<" not in page and "bobs" not in page
 
 
-def test_the_tag_bar_narrows_the_list(three, app):
-    make(three, "work1", tags="work")
-    three.get("/dashboard")
-    page = three.get(PAGE + "?tag=work").text
-    assert "/alice/work1<" in page and "/alice/one<" not in page
+def test_one_link_goes_to_its_own_edit_page(three, app):
+    r = three.get(f"{PAGE}?ids={lid(app, 'one')}")
+    assert r.status_code == 303
+    assert r.headers["location"] == f"/dashboard/links/{lid(app, 'one')}/edit"
 
 
-def test_chosen_links_only_with_a_way_back(three, app, make_client):
-    bob = make_client()
-    register(bob, "bobby")
-    make(bob, "bobs")
-    mine, his = lid(app, "one"), lid(app, "bobs")
-    page = three.get(f"{PAGE}?ids={mine}&ids={his}").text
-    assert page.count('name="ids"') == 1 and "/alice/one<" in page
-    assert "Showing only the links you chose." in page and 'name="subset" value="1"' in page
-    assert f'href="{PAGE}">Show all my links' in page
-
-
-def test_both_bulk_pages_have_the_two_tabs(three):
-    for url, current in (("/dashboard/bulk", "Same for all links"), (PAGE, "One by one")):
-        page = three.get(url).text
-        assert 'href="/dashboard/bulk"' in page and f'href="{PAGE}"' in page
-        assert re.search(rf'class="on" aria-current="page">{current}</a>', page)
-
-
-def test_an_empty_account(alice):
-    assert "No links yet" in said(alice)
+@pytest.mark.parametrize("query", ["", "?ids=999&ids=998", "?ids=abc"])
+def test_no_usable_links_goes_back_to_bulk_with_a_note(three, query):
+    r = three.get(PAGE + query)
+    assert r.status_code in (303, 422)
+    if r.status_code == 303:
+        assert r.headers["location"] == "/dashboard/bulk"
+        assert "Select at least one link first." in three.get("/dashboard/bulk").text
 
 
 def test_a_very_long_list_stops_at_the_most_one_press_may_save(alice, app):
@@ -197,9 +195,7 @@ def test_a_very_long_list_stops_at_the_most_one_press_may_save(alice, app):
         db.add_all(Link(user_id=owner, slug=f"s{n:04d}", original_url=URL + "x")
                    for n in range(MAX_BULK + 5))
         db.commit()
-    page = said(alice)
-    assert page.count('name="ids"') == MAX_BULK
-    assert f"Only the first {MAX_BULK} links are shown." in page
+    assert said(alice, app).count('name="ids"') == MAX_BULK
 
 
 # ================= saving =================
@@ -399,9 +395,12 @@ def test_somebody_elses_links_are_never_touched(three, app, make_client):
 
 
 def test_the_same_link_twice_in_the_form_is_saved_once(three, app):
-    one = lid(app, "one")
-    r = three.post(PAGE, data=form([("ids", one), ("ids", one), (f"limit_{one}", "7")]))
-    assert "Saved 1 link(s)." in r.text and row(app, "one").click_limit == 7
+    one, two = lid(app, "one"), lid(app, "two")
+    data = form([("ids", one), ("ids", one), ("ids", two), (f"limit_{one}", "7")])
+    r = three.post(PAGE, data=data)
+    assert r.status_code == 303 and r.headers["location"] == f"{PAGE}?ids={one}&ids={two}"
+    assert "Saved 1 link(s)." in three.get(r.headers["location"]).text
+    assert row(app, "one").click_limit == 7
 
 
 def test_pressing_save_over_and_over_is_slowed_down(three, app, redis_fake):
@@ -423,20 +422,20 @@ def test_a_logged_out_visitor_cannot_save(three, app, make_client):
 def test_a_locked_account_sees_a_switched_off_page_and_cannot_post_by_hand(three, app,
                                                                             monkeypatch):
     monkeypatch.setattr(features, "PAID", frozenset({"bulk_edit"}))
-    page = said(three)
+    page = said(three, app)
     assert PAID in page and re.search(r'<fieldset class="each"\s+disabled>', page)
-    assert re.search(r'<button class="btn" type="submit" disabled>', page)
+    assert re.search(r'<button class="btn" type="submit" id="edit-save" disabled>', page)
     one = lid(app, "one")
     r = three.post(PAGE, data=form([("ids", one), (f"limit_{one}", "7"), (f"active_{one}", "0")]))
     assert r.status_code == 303 and row(app, "one").click_limit is None
     assert row(app, "one").is_active
-    assert PAID in said(three)
+    assert r.headers["location"] == "/dashboard/bulk" and PAID in three.get("/dashboard/bulk").text
 
 
 def test_a_locked_click_limit_box_is_switched_off_and_cannot_be_posted(three, app, monkeypatch):
     monkeypatch.setattr(features, "PAID", frozenset({"click_limit"}))
     one = lid(app, "one")
-    assert re.search(rf'name="limit_{one}"[^>]*disabled', said(three))
+    assert re.search(rf'name="limit_{one}"[^>]*disabled', said(three, app))
     r = save(three, app, {"one": {"limit": "9", "active": "0"}})
     assert r.status_code == 400 and PAID in r.text
     link = row(app, "one")
@@ -447,7 +446,7 @@ def test_a_locked_click_limit_box_is_switched_off_and_cannot_be_posted(three, ap
 def test_locked_tags_work_the_same_way(three, app, monkeypatch):
     monkeypatch.setattr(features, "PAID", frozenset({"tags"}))
     one = lid(app, "one")
-    assert re.search(rf'name="tags_{one}"[^>]*disabled', said(three))
+    assert re.search(rf'name="tags_{one}"[^>]*disabled', said(three, app))
     r = save(three, app, {"one": {"tags": "sneaky"}})
     assert r.status_code == 400 and PAID in r.text and row(app, "one").tags == []
 
@@ -461,60 +460,24 @@ def test_locked_utm_cannot_be_added_through_the_destination_box(three, app, monk
     assert "Saved 1 link(s)." in save(three, app, {"two": {"url": URL + "two-b"}}).text
 
 
-# ================= after an import =================
-
-CSV = (b"original_url,slug,tags\n"
-       b"https://example.com/a1,imp-a,news\nhttps://example.com/a2,imp-b,\n")
-
-
-def import_file(client):
-    return client.post("/dashboard/links/import",
-                       files={"file": ("links.csv", CSV, "text/csv")})
-
-
-def test_the_import_result_offers_to_edit_the_new_links_one_by_one(three, app):
-    r = import_file(three)
-    ids = [lid(app, "imp-a"), lid(app, "imp-b")]
-    link = re.search(
-        r'<a [^>]*href="(/dashboard/bulk/each\?[^"]+)"[^>]*>Edit these links one by one', r.text)
-    assert link, r.text
-    href = link.group(1).replace("&amp;", "&")
-    assert href == f"/dashboard/bulk/each?ids={ids[0]}&ids={ids[1]}"
-    page = three.get(href).text
-    assert page.count('name="ids"') == 2 and "/alice/imp-a<" in page and "/alice/one<" not in page
-
-
-def test_a_failed_import_offers_nothing(three):
-    r = three.post("/dashboard/links/import",
-                   files={"file": ("links.csv", b"original_url\nnot a url\n", "text/csv")})
-    assert "Edit these links one by one" not in r.text
-
-
-def test_saving_from_that_page_keeps_showing_only_those_links(three, app):
-    import_file(three)
-    ids = [lid(app, "imp-a"), lid(app, "imp-b")]
-    url = f"{PAGE}?ids={ids[0]}&ids={ids[1]}"
-    r = save(three, app, {"imp-a": {"limit": "4"}}, url=url, subset="1")
-    assert "Saved 1 link(s)." in r.text and r.text.count('name="ids"') == 2
-    assert "Showing only the links you chose." in r.text and row(app, "imp-a").click_limit == 4
-
-
-# ================= languages, script, style =================
+# ================= languages and the script =================
 
 def test_the_page_and_its_messages_are_translated(three, app):
     three.cookies.set("lang", "hi")
-    assert "एक-एक करके" in said(three) and "सभी लिंक सहेजें" in said(three)
+    page = said(three, app)
+    assert "कई लिंक संपादित करें" in page and "सभी लिंक सहेजें" in page
+    assert "हर लिंक अलग से" in page and "Edit several links" not in page
     r = save(three, app, {"one": {"url": "not a web address"}, "two": {"limit": "9"}})
     assert "सहेजे गए" in r.text and "सहेजे नहीं गए" in r.text
     assert "Saved 1 link(s)." not in r.text
     three.cookies.set("lang", "gu")
-    assert "એક-એક કરીને" in said(three)
+    assert "ઘણી લિંકમાં ફેરફાર કરો" in said(three, app)
 
 
-def test_the_script_keeps_the_exact_moment_in_a_hidden_box():
+def test_the_script_keeps_the_exact_moment_in_a_hidden_box_and_remembers_hand_changes():
     js = Path("app/static/bulk.js").read_text(encoding="utf-8")
-    for needle in ("each-form", "each-dt", "toISOString", "data-target", "fieldset.each",
-                   "changed"):
+    for needle in ("edit-form", "each-dt", "toISOString", "data-target", "fieldset.each",
+                   "touched_", "refill", "isTrusted", "changed"):
         assert needle in js, needle
 
 

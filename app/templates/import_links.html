@@ -29,7 +29,7 @@
   {% endif %}
   {% if result.created %}<p class="btn-row">
     <a class="btn small" href="/dashboard">{{ _("Go to my links") }}</a>
-    {% if can('bulk_edit') %}<a class="btn small ghost" href="/dashboard/bulk/each?{% for i in result.created_ids[:200] %}ids={{ i }}{{ '&' if not loop.last }}{% endfor %}">{{ _("Edit these links one by one") }}</a>{% endif %}
+    {% if can('bulk_edit') %}<a class="btn small ghost" href="/dashboard/bulk/edit?{% for i in result.created_ids[:200] %}ids={{ i }}{{ '&' if not loop.last }}{% endfor %}">{{ _("Edit these links") }}</a>{% endif %}
   </p>{% endif %}
 </section>
 {% endif %}
