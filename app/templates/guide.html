@@ -31,10 +31,44 @@
 <section class="guide-head">
   <h1>{{ _("Guide") }}</h1>
   <p class="lede">{{ _("Everything this site can do, with simple steps for each feature.") }}</p>
+  {% set examples = [
+    _("How do I add a password?"),
+    _("How do I stop a link after some clicks?"),
+    _("How do I add many links from a file?"),
+    _("How do I change many links at once?"),
+    _("How do I get a QR code?"),
+  ] %}
+  <form class="guide-ask" method="get" action="/guide#answers" role="search">
+    <label for="guide-q">{{ _("Ask a question") }}</label>
+    <div class="ask-row">
+      <input id="guide-q" name="q" type="search" value="{{ q }}" maxlength="200" autocomplete="off" placeholder="{{ _('Type your question here') }}">
+      <button class="btn" type="submit">{{ _("Search the guide") }}</button>
+    </div>
+    <div class="ask-examples"><span class="muted">{{ _("Try asking:") }}</span>
+      {% for example in examples %}<a class="chip" href="/guide?q={{ example|urlencode }}#answers">{{ example }}</a>{% endfor %}
+    </div>
+  </form>
   <nav class="guide-nav" aria-label="{{ _('On this page') }}">
     {% for id, title in sections %}<a class="chip" href="#{{ id }}">{{ title }}</a>{% endfor %}
   </nav>
 </section>
+
+{% if results is not none %}
+<section class="guide-results" id="answers" aria-live="polite">
+  <h2>{{ _("Best answers for: {q}", q=q) }}</h2>
+  {% for r in results %}
+  <article class="guide-result">
+    <h3>{{ r.title }}</h3>
+    <p class="muted">{{ r.intro }}</p>
+    <ol class="steps">{% for step in r.steps %}<li>{{ step }}</li>{% endfor %}</ol>
+    <a class="btn small ghost" href="#{{ r.id }}">{{ _("Open in the guide") }}</a>
+  </article>
+  {% else %}
+  <p>{{ _("We could not find an answer for that. Try other words, or pick a topic below.") }}</p>
+  {% endfor %}
+  <p><a href="/guide">{{ _("Clear search") }}</a></p>
+</section>
+{% endif %}
 
 <div class="guide-grid">
   {% call feature('create', _("Create a short link"), _("Turn a long web address into a short one that is easy to share.")) %}

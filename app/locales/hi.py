@@ -1139,4 +1139,31 @@ MESSAGES = {
         "डैशबोर्ड पर लिंक चुनकर \"संपादित करें\" दबाएँ, या ऊपर की पट्टी में \"बल्क\" खोलकर \"चुने हुए संपादित करें\" दबाएँ। आयात के बाद \"इन लिंक को संपादित करें\" दबाएँ।",
     "Tick the links you want to change, then press Edit selected. You can give them all the same settings, and still change single links.":
         "जिन लिंक को बदलना है उन पर टिक करें, फिर \"चुने हुए संपादित करें\" दबाएँ। आप सभी को एक जैसी सेटिंग दे सकते हैं, और फिर भी अलग-अलग लिंक बदल सकते हैं।",
+    # ---- guide search ----
+    "Ask a question":
+        "सवाल पूछें",
+    "Type your question here":
+        "अपना सवाल यहाँ लिखें",
+    "Search the guide":
+        "गाइड में खोजें",
+    "Try asking:":
+        "ये पूछकर देखें:",
+    "How do I add a password?":
+        "पासवर्ड कैसे लगाएँ?",
+    "How do I stop a link after some clicks?":
+        "कुछ क्लिक के बाद लिंक कैसे बंद करें?",
+    "How do I add many links from a file?":
+        "फ़ाइल से कई लिंक कैसे जोड़ें?",
+    "How do I change many links at once?":
+        "कई लिंक एक साथ कैसे बदलें?",
+    "How do I get a QR code?":
+        "क्यूआर कोड कैसे पाएँ?",
+    "Best answers for: {q}":
+        "इसके लिए सबसे अच्छे जवाब: {q}",
+    "We could not find an answer for that. Try other words, or pick a topic below.":
+        "इसका जवाब हमें नहीं मिला। दूसरे शब्द आज़माएँ, या नीचे से कोई विषय चुनें।",
+    "Open in the guide":
+        "गाइड में खोलें",
+    "Clear search":
+        "खोज साफ़ करें",
 }

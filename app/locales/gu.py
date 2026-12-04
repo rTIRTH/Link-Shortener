@@ -1139,4 +1139,31 @@ MESSAGES = {
         "ડેશબોર્ડ પર લિંક પસંદ કરીને \"ફેરફાર કરો\" દબાવો, અથવા ઉપરની પટ્ટીમાં \"બલ્ક\" ખોલીને \"પસંદ કરેલામાં ફેરફાર કરો\" દબાવો. આયાત પછી \"આ લિંકમાં ફેરફાર કરો\" દબાવો.",
     "Tick the links you want to change, then press Edit selected. You can give them all the same settings, and still change single links.":
         "જે લિંક બદલવી છે તેના પર ટિક કરો, પછી \"પસંદ કરેલામાં ફેરફાર કરો\" દબાવો. તમે બધીને એકસરખી સેટિંગ આપી શકો છો, અને છતાં અલગ-અલગ લિંક બદલી શકો છો.",
+    # ---- guide search ----
+    "Ask a question":
+        "પ્રશ્ન પૂછો",
+    "Type your question here":
+        "તમારો પ્રશ્ન અહીં લખો",
+    "Search the guide":
+        "માર્ગદર્શિકામાં શોધો",
+    "Try asking:":
+        "આ પૂછી જુઓ:",
+    "How do I add a password?":
+        "પાસવર્ડ કેવી રીતે લગાવવો?",
+    "How do I stop a link after some clicks?":
+        "થોડા ક્લિક પછી લિંક કેવી રીતે બંધ કરવી?",
+    "How do I add many links from a file?":
+        "ફાઇલમાંથી ઘણી લિંક કેવી રીતે ઉમેરવી?",
+    "How do I change many links at once?":
+        "ઘણી લિંક એકસાથે કેવી રીતે બદલવી?",
+    "How do I get a QR code?":
+        "ક્યુઆર કોડ કેવી રીતે મેળવવો?",
+    "Best answers for: {q}":
+        "આના માટે શ્રેષ્ઠ જવાબો: {q}",
+    "We could not find an answer for that. Try other words, or pick a topic below.":
+        "આનો જવાબ અમને મળ્યો નથી. બીજા શબ્દો અજમાવો, અથવા નીચેથી કોઈ વિષય પસંદ કરો.",
+    "Open in the guide":
+        "માર્ગદર્શિકામાં ખોલો",
+    "Clear search":
+        "શોધ સાફ કરો",
 }
