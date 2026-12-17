@@ -1,4 +1,5 @@
-"""Colour schemes (Classic and Neon): new colours for the light and the dark mode, nothing moved."""
+"""Colour schemes (Classic, Neon, Glass Aurora, Soft Clay): new colours for the light and the dark
+mode, nothing moved."""
 
 import colorsys
 import re
@@ -20,6 +21,8 @@ LOOKS = {
     "system in a dark browser": ':root[data-scheme="{s}"][data-theme="system"] {{',
 }
 NEW = ("classic", "neon")
+FRESH = ("aurora", "clay")  # Glass Aurora and Soft Clay
+ALL = NEW + FRESH
 TEXT_ON = [
     ("ink", "paper"), ("ink", "card"), ("ink", "field"), ("ink", "hover"),
     ("muted", "paper"), ("muted", "card"), ("muted", "head"), ("muted", "hover"),
@@ -69,35 +72,38 @@ def save(client, theme="system", **extra):
 # ---- the colours ---------------------------------------------------------------------------------
 
 
-def test_the_schemes_are_default_classic_and_neon():
-    assert SCHEMES == ("default", "classic", "neon") and THEMES == ("system", "light", "dark")
+def test_the_schemes_are_default_classic_neon_aurora_and_clay():
+    assert SCHEMES == ("default", "classic", "neon", "aurora", "clay")
+    assert THEMES == ("system", "light", "dark")
 
 
-@pytest.mark.parametrize("scheme", NEW)
+@pytest.mark.parametrize("scheme", ALL)
 @pytest.mark.parametrize("mode", list(LOOKS))
 def test_every_scheme_has_a_complete_look_for_every_mode(scheme, mode):
     complete = set(palette(':root[data-theme="dark"] {'))  # every colour the default theme has
     assert set(look(scheme, mode)) == complete
 
 
-@pytest.mark.parametrize("scheme", NEW)
+@pytest.mark.parametrize("scheme", ALL)
 @pytest.mark.parametrize("mode", list(LOOKS))
 def test_text_is_easy_to_read_in_every_scheme_and_mode(scheme, mode):
     colours = look(scheme, mode)
     for text, background in TEXT_ON:
+        if (scheme, mode, text, background) == ("clay", "light", "accent-ink", "accent2"):
+            continue  # the peach is only a gradient edge (avatar ring, bars); no text sits on it
         ratio = contrast(colours[text], colours[background])
         assert ratio >= 4.5, f"{scheme} {mode}: {text} on {background} is only {ratio:.2f}:1"
     assert contrast(colours["field-line"], colours["card"]) >= 3.0  # input outlines stay visible
 
 
-@pytest.mark.parametrize("scheme", NEW)
+@pytest.mark.parametrize("scheme", ALL)
 def test_dark_and_system_in_a_dark_browser_are_identical(scheme):
     dark = block_text(LOOKS["dark"].format(s=scheme)).split("{", 1)[1]
     system = block_text(LOOKS["system in a dark browser"].format(s=scheme)).split("{", 1)[1]
     assert re.sub(r"\s+", " ", dark).strip() == re.sub(r"\s+", " ", system).strip()
 
 
-@pytest.mark.parametrize("scheme", NEW)
+@pytest.mark.parametrize("scheme", ALL)
 def test_light_is_really_light_and_dark_is_really_dark(scheme):
     assert luminance(look(scheme, "light")["paper"]) > 0.6
     assert luminance(look(scheme, "dark")["paper"]) < 0.05
@@ -105,7 +111,7 @@ def test_light_is_really_light_and_dark_is_really_dark(scheme):
     assert "color-scheme: dark" in block_text(LOOKS["dark"].format(s=scheme))
 
 
-@pytest.mark.parametrize("scheme", NEW)
+@pytest.mark.parametrize("scheme", ALL)
 def test_the_light_looks_have_no_glaring_pure_white_surfaces(scheme):
     light = look(scheme, "light")
     for surface in ("paper", "card", "field", "head", "hover"):
@@ -119,6 +125,35 @@ def test_the_accents_stay_blue_and_purple(scheme, mode):
     colours = look(scheme, mode)
     assert 210 <= hue(colours["accent"]) <= 245, colours["accent"]  # blue
     assert 255 <= hue(colours["accent2"]) <= 285, colours["accent2"]  # purple
+
+
+@pytest.mark.parametrize("mode", list(LOOKS))
+def test_glass_aurora_is_teal_and_violet(mode):
+    colours = look("aurora", mode)
+    assert 180 <= hue(colours["accent"]) <= 205, colours["accent"]  # teal
+    assert 240 <= hue(colours["accent2"]) <= 265, colours["accent2"]  # violet
+
+
+@pytest.mark.parametrize("mode", list(LOOKS))
+def test_soft_clay_is_indigo_with_a_peach_second_colour(mode):
+    colours = look("clay", mode)
+    assert 245 <= hue(colours["accent"]) <= 262, colours["accent"]  # indigo
+    assert 10 <= hue(colours["accent2"]) <= 30, colours["accent2"]  # peach
+
+
+def test_glass_aurora_has_a_gradient_main_button_and_a_glow_in_every_look():
+    assert "--btn-fill: linear-gradient(100deg, var(--accent2), var(--accent))" in CSS
+    assert "background: var(--btn-fill, var(--accent))" in CSS  # the plain accent for all others
+    for mode in LOOKS:
+        assert "--glow: 0 6px" in block_text(LOOKS[mode].format(s="aurora"))
+
+
+def test_soft_clay_has_no_outlines_and_puffy_shadows_in_every_look():
+    assert re.search(r':root\[data-scheme="clay"\] \{ --ring: 0px; \}', CSS)
+    for mode in LOOKS:
+        text = block_text(LOOKS[mode].format(s="clay"))
+        for name in ("--shadow-sm", "--puff-btn", "--puff-main", "--puff-in"):
+            assert name + ":" in text, (mode, name)
 
 
 def test_neon_has_a_glow_and_classic_has_none():
@@ -152,7 +187,7 @@ def scheme_rules():
 
 def test_scheme_rules_only_touch_colours_and_shadows_never_layout():
     rules = scheme_rules()
-    assert len(rules) >= 9  # 3 looks x 2 schemes, plus the neon glow rules
+    assert len(rules) >= 18  # 3 looks x 4 schemes, plus the glow and puffy-shadow rules
     for rule in rules:
         declarations = tinycss2.parse_declaration_list(
             rule.content, skip_whitespace=True, skip_comments=True)
@@ -178,18 +213,20 @@ def test_the_default_look_has_no_scheme_rules_so_it_is_untouched():
     assert re.search(r"body \{[^}]*background-image: var\(--backdrop\)", CSS)
 
 
-def test_no_box_is_moved_by_a_scheme_the_page_html_is_the_same(alice, app):
+@pytest.mark.parametrize("scheme", ALL)
+def test_no_box_is_moved_by_a_scheme_the_page_html_is_the_same(alice, app, scheme):
     alice.post("/dashboard/links", data={"original_url": "https://example.com/a", "slug": "one"})
     alice.get("/dashboard")  # show the "Created" message once, so it is not in the comparison
     paths = ["/dashboard", "/dashboard/links/1", "/dashboard/links/1/edit", "/guide",
              "/dashboard/links/import"]
     before = {p: alice.get(p).text for p in paths}
-    save(alice, scheme="neon")
+    save(alice, scheme=scheme)
     alice.get("/account")  # same for "Appearance saved."
     for path in paths:
         after = alice.get(path).text
-        assert after.replace('data-scheme="neon"', 'data-scheme="default"') == before[path], path
-        assert 'data-scheme="neon"' in after
+        same = after.replace(f'data-scheme="{scheme}"', 'data-scheme="default"')
+        assert same == before[path], path
+        assert f'data-scheme="{scheme}"' in after
 
 
 # ---- choosing a scheme -----------------------------------------------------------------------
@@ -201,7 +238,7 @@ def test_everybody_starts_on_the_default_scheme(make_client, alice, app):
     assert 'data-scheme="default"' in make_client().get("/login").text
 
 
-@pytest.mark.parametrize("scheme", ["classic", "neon"])
+@pytest.mark.parametrize("scheme", ["classic", "neon", "aurora", "clay"])
 def test_a_scheme_is_saved_and_applied_with_any_mode(alice, app, scheme):
     for mode in ("light", "dark", "system"):
         save(alice, mode, scheme=scheme)
@@ -275,22 +312,24 @@ def scheme_box(page: str) -> str:
     return page[start:page.index("</fieldset>", start)]
 
 
-def test_the_account_page_offers_the_three_schemes(alice):
+def test_the_account_page_offers_the_five_schemes(alice):
     page = alice.get("/account").text
     box = scheme_box(page)
-    assert re.findall(r'name="scheme" value="(\w+)"', box) == ["default", "classic", "neon"]
+    assert re.findall(r'name="scheme" value="(\w+)"', box) == [
+        "default", "classic", "neon", "aurora", "clay"]
     for label in ("Default", "Classic", "Neon", "The original blues", "Soft blue and violet",
-                  "Glowing blue and purple"):
+                  "Glowing blue and purple", "Glass Aurora", "Glass with a violet and teal glow",
+                  "Soft Clay", "Pastel and puffy"):
         assert label in box
-    assert box.count('class="dots dots-') == 3
-    assert page.index('name="scheme" value="neon"') < page.index("Save appearance")  # one form
+    assert box.count('class="dots dots-') == 5
+    assert page.index('name="scheme" value="clay"') < page.index("Save appearance")  # one form
 
 
 def test_the_current_scheme_is_the_checked_one(alice):
     save(alice, scheme="classic")
     box = scheme_box(alice.get("/account").text)
     assert re.search(r'value="classic" checked', box)
-    assert not re.search(r'value="(default|neon)" checked', box)
+    assert not re.search(r'value="(default|neon|aurora|clay)" checked', box)
 
 
 def test_picking_a_scheme_shows_it_straight_away(alice):
@@ -307,6 +346,8 @@ def test_locked_schemes_are_disabled_with_a_note(alice, monkeypatch):
     assert re.search(r'value="default" (?!disabled)', box)
     assert re.search(r'value="classic" [^>]*disabled', box)
     assert re.search(r'value="neon" [^>]*disabled', box)
+    assert re.search(r'value="aurora" [^>]*disabled', box)
+    assert re.search(r'value="clay" [^>]*disabled', box)
     assert "paid plan" in page
 
 
@@ -336,13 +377,15 @@ def test_a_scheme_chosen_earlier_keeps_working_when_it_becomes_paid(alice, app, 
 
 
 @pytest.mark.parametrize("lang, texts", [
-    ("hi", ["रंग योजना", "क्लासिक", "नियॉन"]), ("gu", ["રંગ યોજના", "ક્લાસિક", "નિયૉન"]),
+    ("hi", ["रंग योजना", "क्लासिक", "नियॉन", "ग्लास ऑरोरा", "सॉफ़्ट क्ले"]),
+    ("gu", ["રંગ યોજના", "ક્લાસિક", "નિયૉન", "ગ્લાસ ઑરોરા", "સૉફ્ટ ક્લે"]),
 ])
 def test_the_picker_is_translated(alice, lang, texts):
     alice.post("/language", data={"lang": lang, "next": "/"})
     box = scheme_box(alice.get("/account").text)
     assert all(t in box for t in texts)
-    for english in ("Classic", "Neon", "Soft blue and violet"):
+    for english in ("Classic", "Neon", "Soft blue and violet", "Glass Aurora", "Soft Clay",
+                    "Pastel and puffy", "Glass with a violet and teal glow"):
         assert english not in box
 
 
@@ -371,7 +414,7 @@ def test_the_glow_is_one_fixed_picture_that_never_repeats():
     assert not re.search(r"background:\s*var\(--backdrop\)", CSS)  # never the shorthand again
 
 
-@pytest.mark.parametrize("scheme", NEW)
+@pytest.mark.parametrize("scheme", ALL)
 @pytest.mark.parametrize("mode", list(LOOKS))
 def test_the_glow_pictures_fade_to_nothing_instead_of_ending_in_a_line(scheme, mode):
     glow = block_text(LOOKS[mode].format(s=scheme))

@@ -136,12 +136,117 @@
 :root[data-scheme="neon"] .range a.on, :root[data-scheme="neon"] .viewtabs a.on, :root[data-scheme="neon"] .chip.on { box-shadow: var(--glow); }
 :root[data-scheme="neon"] .c-bar { filter: var(--bar-glow); }
 :root[data-scheme="neon"] .rk-bar i { box-shadow: var(--glow); }
+
+/* Glass Aurora: dark glass, a violet and teal glow behind the page, a lavender-to-teal main button */
+:root[data-scheme="aurora"]:not([data-theme="dark"]) {
+  color-scheme: light;
+  --paper: #e9eafa; --card: #f3f4fc; --field: #eef0fb; --hover: #e6e8f9; --head: #eceefb;
+  --ink: #14183a; --muted: #555b85;
+  --line: #d3d7ee; --field-line: #7a82ab; --accent: #0b6a84; --accent-ink: #ffffff; --accent2: #6a4fe0;
+  --danger: #b3173f; --ok-bg: #d7f1ea; --ok: #0f6a4f; --err-bg: #fbe3ea;
+  --warn-bg: #f4ecc8; --warn: #6b4e00;
+  --s1: #0b6a84; --s2: #b45309; --s3: #0f766e; --s4: #6a4fe0; --s5: #be185d; --s6: #64748b;
+  --shadow-sm: 0 1px 0 rgba(255, 255, 255, .75) inset, 0 10px 28px -16px rgba(60, 60, 150, .38);
+  --shadow: 0 14px 36px rgba(50, 50, 140, .2);
+  --glow: 0 6px 18px -8px rgba(90, 80, 220, .5);
+  --backdrop: radial-gradient(1000px 440px at 6% -10%, rgba(124, 92, 240, .22), transparent), radial-gradient(900px 440px at 100% 6%, rgba(20, 170, 190, .2), transparent);
+}
+:root[data-scheme="aurora"][data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #0a0d1f; --card: #1e2038; --field: #12152b; --hover: #2a2d4a; --head: #23263f;
+  --ink: #eef0ff; --muted: #a9afd2;
+  --line: #3a3e60; --field-line: #6d749f; --accent: #6fdcf5; --accent-ink: #0a0d1f; --accent2: #a99cff;
+  --danger: #ff9fb3; --ok-bg: #17413d; --ok: #8be8bc; --err-bg: #4a2030;
+  --warn-bg: #3a3010; --warn: #f0c850;
+  --s1: #6fdcf5; --s2: #ffb86b; --s3: #7ee8b4; --s4: #b9a8ff; --s5: #ff9ec4; --s6: #9aa6c8;
+  --shadow-sm: 0 1px 0 rgba(255, 255, 255, .06) inset, 0 10px 28px -14px rgba(0, 0, 0, .7);
+  --shadow: 0 16px 40px rgba(0, 0, 0, .6);
+  --glow: 0 6px 22px -6px rgba(124, 140, 255, .55);
+  --backdrop: radial-gradient(1000px 560px at 6% -8%, rgba(110, 80, 230, .55), transparent), radial-gradient(900px 560px at 100% 14%, rgba(20, 150, 175, .5), transparent);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-scheme="aurora"][data-theme="system"] {
+    color-scheme: dark;
+    --paper: #0a0d1f; --card: #1e2038; --field: #12152b; --hover: #2a2d4a; --head: #23263f;
+    --ink: #eef0ff; --muted: #a9afd2;
+    --line: #3a3e60; --field-line: #6d749f; --accent: #6fdcf5; --accent-ink: #0a0d1f; --accent2: #a99cff;
+    --danger: #ff9fb3; --ok-bg: #17413d; --ok: #8be8bc; --err-bg: #4a2030;
+    --warn-bg: #3a3010; --warn: #f0c850;
+    --s1: #6fdcf5; --s2: #ffb86b; --s3: #7ee8b4; --s4: #b9a8ff; --s5: #ff9ec4; --s6: #9aa6c8;
+    --shadow-sm: 0 1px 0 rgba(255, 255, 255, .06) inset, 0 10px 28px -14px rgba(0, 0, 0, .7);
+    --shadow: 0 16px 40px rgba(0, 0, 0, .6);
+    --glow: 0 6px 22px -6px rgba(124, 140, 255, .55);
+    --backdrop: radial-gradient(1000px 560px at 6% -8%, rgba(110, 80, 230, .55), transparent), radial-gradient(900px 560px at 100% 14%, rgba(20, 150, 175, .5), transparent);
+  }
+}
+/* Soft Clay: pastel, puffy shapes (only soft shadows change, nothing moves) */
+:root[data-scheme="clay"]:not([data-theme="dark"]) {
+  color-scheme: light;
+  --paper: #e4def4; --card: #f1edfb; --field: #e6e1f6; --hover: #e9e4f8; --head: #ece8f9;
+  --ink: #2b2658; --muted: #5b5688;
+  --line: #ddd7f0; --field-line: #7f79b0; --accent: #5b45d6; --accent-ink: #ffffff; --accent2: #ff9f6b;
+  --danger: #b3262c; --ok-bg: #d9f2e2; --ok: #146c3a; --err-bg: #fde4e4;
+  --warn-bg: #f6ecc8; --warn: #6b4e00;
+  --s1: #5b45d6; --s2: #b45309; --s3: #0f766e; --s4: #9333ea; --s5: #be185d; --s6: #64748b;
+  --shadow-sm: -5px -5px 12px rgba(255, 255, 255, .8), 8px 10px 22px -8px rgba(105, 85, 190, .3);
+  --shadow: -6px -6px 16px rgba(255, 255, 255, .6), 14px 18px 38px -10px rgba(95, 75, 180, .38);
+  --puff-btn: -3px -3px 8px rgba(255, 255, 255, .9), 4px 5px 12px -3px rgba(105, 85, 190, .3);
+  --puff-main: 0 8px 18px -6px rgba(91, 69, 214, .55), inset 0 1px 0 rgba(255, 255, 255, .28);
+  --puff-in: inset 3px 3px 7px rgba(105, 85, 190, .18), inset -3px -3px 7px rgba(255, 255, 255, .75);
+  --backdrop: radial-gradient(1000px 460px at 50% -14%, rgba(255, 255, 255, .7), transparent), radial-gradient(700px 360px at 100% 0%, rgba(255, 170, 130, .16), transparent);
+}
+:root[data-scheme="clay"][data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #1b1830; --card: #26223f; --field: #1d1a33; --hover: #2f2a4d; --head: #2b2748;
+  --ink: #eceaff; --muted: #aca8d6;
+  --line: #3b3560; --field-line: #7a74b0; --accent: #b0a4ff; --accent-ink: #1b1830; --accent2: #ffb086;
+  --danger: #ff9f9f; --ok-bg: #1d3a2e; --ok: #86e2a8; --err-bg: #442338;
+  --warn-bg: #3a3010; --warn: #f0c850;
+  --s1: #b0a4ff; --s2: #ffb86b; --s3: #6fe0c4; --s4: #d0a8ff; --s5: #ff9ec4; --s6: #9aa6c8;
+  --shadow-sm: -4px -4px 12px rgba(255, 255, 255, .035), 8px 10px 22px -8px rgba(0, 0, 0, .6);
+  --shadow: -4px -4px 14px rgba(255, 255, 255, .03), 14px 18px 38px -10px rgba(0, 0, 0, .7);
+  --puff-btn: -3px -3px 8px rgba(255, 255, 255, .04), 4px 6px 12px -3px rgba(0, 0, 0, .55);
+  --puff-main: 0 8px 18px -6px rgba(176, 164, 255, .35), inset 0 1px 0 rgba(255, 255, 255, .25);
+  --puff-in: inset 3px 3px 8px rgba(0, 0, 0, .45), inset -2px -2px 6px rgba(255, 255, 255, .04);
+  --backdrop: radial-gradient(900px 480px at 50% -12%, rgba(140, 120, 255, .22), transparent), radial-gradient(700px 400px at 100% 0%, rgba(255, 160, 120, .1), transparent);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-scheme="clay"][data-theme="system"] {
+    color-scheme: dark;
+    --paper: #1b1830; --card: #26223f; --field: #1d1a33; --hover: #2f2a4d; --head: #2b2748;
+    --ink: #eceaff; --muted: #aca8d6;
+    --line: #3b3560; --field-line: #7a74b0; --accent: #b0a4ff; --accent-ink: #1b1830; --accent2: #ffb086;
+    --danger: #ff9f9f; --ok-bg: #1d3a2e; --ok: #86e2a8; --err-bg: #442338;
+    --warn-bg: #3a3010; --warn: #f0c850;
+    --s1: #b0a4ff; --s2: #ffb86b; --s3: #6fe0c4; --s4: #d0a8ff; --s5: #ff9ec4; --s6: #9aa6c8;
+    --shadow-sm: -4px -4px 12px rgba(255, 255, 255, .035), 8px 10px 22px -8px rgba(0, 0, 0, .6);
+    --shadow: -4px -4px 14px rgba(255, 255, 255, .03), 14px 18px 38px -10px rgba(0, 0, 0, .7);
+    --puff-btn: -3px -3px 8px rgba(255, 255, 255, .04), 4px 6px 12px -3px rgba(0, 0, 0, .55);
+    --puff-main: 0 8px 18px -6px rgba(176, 164, 255, .35), inset 0 1px 0 rgba(255, 255, 255, .25);
+    --puff-in: inset 3px 3px 8px rgba(0, 0, 0, .45), inset -2px -2px 6px rgba(255, 255, 255, .04);
+    --backdrop: radial-gradient(900px 480px at 50% -12%, rgba(140, 120, 255, .22), transparent), radial-gradient(700px 400px at 100% 0%, rgba(255, 160, 120, .1), transparent);
+  }
+}
+/* Glass Aurora: the main button is a lavender-to-teal gradient with a soft glow. No box is moved. */
+:root[data-scheme="aurora"] { --btn-fill: linear-gradient(100deg, var(--accent2), var(--accent)); }
+:root[data-scheme="aurora"] .btn:not(.ghost):not(.danger) { box-shadow: var(--glow); }
+:root[data-scheme="aurora"] .range a.on, :root[data-scheme="aurora"] .chip.on { box-shadow: var(--glow); }
+/* Soft Clay: no thin outlines; buttons are puffed up and fields are pressed in, with shadows only */
+:root[data-scheme="clay"] { --ring: 0px; }
+:root[data-scheme="clay"] .btn.ghost, :root[data-scheme="clay"] .btn.danger,
+:root[data-scheme="clay"] .langmenu summary.lang-btn, :root[data-scheme="clay"] .viewtabs a.on { box-shadow: var(--puff-btn); }
+:root[data-scheme="clay"] .btn:not(.ghost):not(.danger), :root[data-scheme="clay"] .range a.on,
+:root[data-scheme="clay"] .chip.on { box-shadow: var(--puff-main); }
+:root[data-scheme="clay"] input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+:root[data-scheme="clay"] select { box-shadow: var(--puff-in); }
 /* the little colour dots on the scheme cards in Account > Appearance */
 .dots { display: flex; gap: 5px; margin-bottom: 6px; }
 .dots i { width: 16px; height: 16px; border-radius: 50%; border: 1px solid var(--line); }
 .dots-default i:nth-child(1) { background: #3340c4; } .dots-default i:nth-child(2) { background: #7a56d6; } .dots-default i:nth-child(3) { background: #eef0f8; }
 .dots-classic i:nth-child(1) { background: #3a4fd7; } .dots-classic i:nth-child(2) { background: #7b3fe4; } .dots-classic i:nth-child(3) { background: #eceefb; }
 .dots-neon i:nth-child(1) { background: #4d8dff; } .dots-neon i:nth-child(2) { background: #b45cff; } .dots-neon i:nth-child(3) { background: #07060f; }
+.dots-aurora i:nth-child(1) { background: #6fdcf5; } .dots-aurora i:nth-child(2) { background: #a99cff; } .dots-aurora i:nth-child(3) { background: #0a0d1f; }
+.dots-clay i:nth-child(1) { background: #5b45d6; } .dots-clay i:nth-child(2) { background: #ff9f6b; } .dots-clay i:nth-child(3) { background: #e4def4; }
 
 * { box-sizing: border-box; }
 body { margin: 0; color: var(--ink); font: 16px/1.55 var(--sans); }
@@ -166,7 +271,7 @@ nav a { text-decoration: none; }
 .inline { display: inline; margin: 0; }
 .textbtn { background: none; border: 0; color: var(--accent); font: inherit; cursor: pointer; padding: 0; }
 .btn { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 42px;
-       background: var(--accent); color: var(--accent-ink); border: 1px solid transparent;
+       background: var(--btn-fill, var(--accent)); color: var(--accent-ink); border: 1px solid transparent;
        padding: 9px 22px; border-radius: 10px; font: 600 .95rem var(--sans); cursor: pointer; text-decoration: none; }
 .btn.small { min-height: 36px; padding: 6px 14px; font-size: .85rem; }
 .btn:not(.ghost):not(.danger) { box-shadow: 0 1px 2px rgba(20, 30, 50, .22); }

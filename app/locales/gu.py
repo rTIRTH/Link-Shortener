@@ -941,6 +941,14 @@ MESSAGES = {
         "નરમ વાદળી અને જાંબલી",
     "Glowing blue and purple":
         "ચમકતો વાદળી અને જાંબલી",
+    "Glass Aurora":
+        "ગ્લાસ ઑરોરા",
+    "Glass with a violet and teal glow":
+        "કાચ જેવો, જાંબલી અને ટીલ રંગની ચમક સાથે",
+    "Soft Clay":
+        "સૉફ્ટ ક્લે",
+    "Pastel and puffy":
+        "પેસ્ટલ રંગ અને નરમ ઉભાર",
     "Unknown colour scheme.":
         "અજ્ઞાત રંગ યોજના.",
     # ---- mode button ----

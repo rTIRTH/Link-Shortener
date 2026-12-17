@@ -941,6 +941,14 @@ MESSAGES = {
         "हल्का नीला और बैंगनी",
     "Glowing blue and purple":
         "चमकदार नीला और बैंगनी",
+    "Glass Aurora":
+        "ग्लास ऑरोरा",
+    "Glass with a violet and teal glow":
+        "काँच जैसा, बैंगनी और हरे-नीले रंग की चमक के साथ",
+    "Soft Clay":
+        "सॉफ़्ट क्ले",
+    "Pastel and puffy":
+        "पेस्टल रंग और मुलायम उभार",
     "Unknown colour scheme.":
         "अज्ञात रंग योजना।",
     # ---- mode button ----

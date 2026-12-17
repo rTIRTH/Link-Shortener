@@ -213,7 +213,8 @@ def test_the_account_page_keeps_the_colour_scheme_and_its_button(alice):
     page = alice.get("/account").text
     start = page.index('id="appearance"')
     panel = page[start:page.index("</section>", start)]
-    assert re.findall(r'name="scheme" value="(\w+)"', panel) == ["default", "classic", "neon"]
+    assert re.findall(r'name="scheme" value="(\w+)"', panel) == [
+        "default", "classic", "neon", "aurora", "clay"]
     assert "Save appearance" in panel and 'action="/account/theme"' in panel
 
 

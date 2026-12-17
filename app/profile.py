@@ -7,5 +7,6 @@ AVATARS = [
 ]
 DEFAULT_AVATAR = "cat"
 THEMES = ("system", "light", "dark")  # the mode: follow the device, always light, always dark
-SCHEMES = ("default", "classic", "neon")  # the colours; each one has a light and a dark look
+# the colours (Glass Aurora = aurora, Soft Clay = clay); each one has a light and a dark look
+SCHEMES = ("default", "classic", "neon", "aurora", "clay")
 MAX_OLD_USERNAMES = 5  # how many previous usernames one user may keep reserved

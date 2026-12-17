@@ -99,7 +99,7 @@
     <form method="post" action="/account/theme">
       <fieldset class="theme-grid scheme-grid">
         <legend class="sr-only">{{ _("Colour scheme") }}</legend>
-        {% for value, label, hint in [('default', _('Default'), _('The original blues')), ('classic', _('Classic'), _('Soft blue and violet')), ('neon', _('Neon'), _('Glowing blue and purple'))] %}
+        {% for value, label, hint in [('default', _('Default'), _('The original blues')), ('classic', _('Classic'), _('Soft blue and violet')), ('neon', _('Neon'), _('Glowing blue and purple')), ('aurora', _('Glass Aurora'), _('Glass with a violet and teal glow')), ('clay', _('Soft Clay'), _('Pastel and puffy'))] %}
         <label class="theme-opt">
           <input type="radio" name="scheme" value="{{ value }}" {% if value == user.color_scheme %}checked{% endif %} {% if value != 'default' and not can('color_schemes') %}disabled{% endif %}>
           <span class="theme-card"><span class="dots dots-{{ value }}" aria-hidden="true"><i></i><i></i><i></i></span><b>{{ label }}</b><small>{{ hint }}</small></span>
