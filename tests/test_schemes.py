@@ -312,6 +312,13 @@ def scheme_box(page: str) -> str:
     return page[start:page.index("</fieldset>", start)]
 
 
+def test_the_five_scheme_cards_are_the_same_size():
+    """All five fit in one row, and every card and row has the same height."""
+    assert "repeat(auto-fit, minmax(112px, 1fr)); grid-auto-rows: 1fr; gap: 8px; }" in CSS
+    assert ".scheme-grid .theme-opt { display: flex; }" in CSS
+    assert ".scheme-grid .theme-card { flex: 1; align-content: start; padding: 12px 10px; }" in CSS
+
+
 def test_the_account_page_offers_the_five_schemes(alice):
     page = alice.get("/account").text
     box = scheme_box(page)
