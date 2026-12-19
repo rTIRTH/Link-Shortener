@@ -133,10 +133,8 @@ def test_stats_page_uses_native_digits_and_month_names(alice, app, lang):
     use(alice, lang)
     page = alice.get(f"/dashboard/links/{lid}").text
     yesterday = utcnow().date() - timedelta(days=1)
-    # activity log row and the chart tooltip for the day with the clicks
-    assert format_date(yesterday, lang, year=True) in page
+    # the chart tooltip for the day with the clicks
     assert f"{format_date(yesterday, lang)}: {native_digits(lang, 3)}" in page
-    assert f'<td class="num">{native_digits(lang, 3)}</td>' in page
     assert re.search(r"Nov|Oct|Dec", re.sub(r"<[^>]+>|a1b2c3|testserver", "", page)) is None
     # fallback time text, shown until the browser script swaps in local time
     assert re.search(r"<time[^>]*>[^<]*UTC</time>", page)
@@ -198,7 +196,7 @@ def test_english_is_unchanged(alice, app):
         assert not re.search("[०-९૦-૯]", page)
     assert "1 link · 3 total clicks" in alice.get("/dashboard").text
     yesterday = utcnow().date() - timedelta(days=1)
-    assert yesterday.strftime("%d %b %Y") in alice.get(f"/dashboard/links/{lid}").text
+    assert f"{format_date(yesterday, 'en')}: 3" in alice.get(f"/dashboard/links/{lid}").text
 
 
 def test_the_edit_form_still_saves_a_schedule_typed_in_native_digits(alice, app):

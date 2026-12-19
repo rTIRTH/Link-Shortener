@@ -11,6 +11,8 @@ from .models import Link, LinkEdit, LinkToggle, as_utc
 
 # e.g. "Asia/Kolkata", "America/Argentina/Buenos_Aires", "UTC":
 # letters, digits, _ + - and up to 2 slashes.
+EVENT_CAP = 200  # most switches (and most destination changes) listed in a link's activity log
+
 _TZ_NAME = re.compile(r"^[A-Za-z][A-Za-z0-9_+\-]*(/[A-Za-z0-9_+\-]+){0,2}$")
 
 
@@ -107,8 +109,9 @@ def link_events(
     """Created / goes live / expires / click limit reached / switched off or on / destination
     changed, oldest first.
 
-    `future` marks the ones still to come. Only the 10 latest switches and the 10 latest
-    destination changes are listed.
+    `future` marks the ones still to come. Up to EVENT_CAP switches and EVENT_CAP destination
+    changes are listed (the latest ones); the page shows the latest few and tucks the rest behind
+    a "Show earlier changes" button.
     """
     events = [{"key": "created", "at": as_utc(link.created_at), "future": False}]
     if link.starts_at:
@@ -119,9 +122,9 @@ def link_events(
         events.append({"key": "expires", "at": end, "future": end > now})
     if limit_at:
         events.append({"key": "limit", "at": as_utc(limit_at), "future": False})
-    for t in sorted(toggles, key=lambda t: as_utc(t.at))[-10:]:
+    for t in sorted(toggles, key=lambda t: as_utc(t.at))[-EVENT_CAP:]:
         events.append({"key": "on" if t.active else "off", "at": as_utc(t.at), "future": False})
-    for e in sorted(edits, key=lambda e: as_utc(e.at))[-10:]:
+    for e in sorted(edits, key=lambda e: as_utc(e.at))[-EVENT_CAP:]:
         events.append({
             "key": "dest", "at": as_utc(e.at), "future": False, "old": e.old_url, "new": e.new_url,
         })

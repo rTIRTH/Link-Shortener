@@ -1,14 +1,16 @@
-"""The stats page's activity log (created / live / expired, clicks per day) and day view."""
+"""The stats page's activity log (every change of a link, latest first behind a button) and the
+day view."""
 
 import re
 from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
 from types import SimpleNamespace
 from zoneinfo import ZoneInfo
 
 import pytest
 
-from app.activity import day_state, link_events
-from app.models import Click, Link, utcnow
+from app.activity import EVENT_CAP, day_state, link_events
+from app.models import Click, Link, LinkEdit, LinkToggle, utcnow
 
 IST = ZoneInfo("Asia/Kolkata")
 
@@ -40,15 +42,36 @@ def link_id(app, slug="lnk"):
         return db.query(Link).filter_by(slug=slug).one().id
 
 
-def log_row(page, day: date):
-    """(status text, click count) of one day's row in the activity log."""
-    m = re.search(
-        rf'/day/{day.isoformat()}">[^<]*</a></td>\s*<td><span class="tag \w+">([^<]+)</span></td>'
-        rf'\s*<td class="num">(\d+)</td>',
-        page,
-    )
-    assert m, f"no log row for {day}"
-    return m.group(1), int(m.group(2))
+def add_changes(app, slug="lnk", switches=0, edits=0):
+    """Give a link some history: `switches` on/off changes and `edits` destination changes."""
+    base = utcnow() - timedelta(hours=5)
+    with app.state.session_factory() as db:
+        link = db.query(Link).filter_by(slug=slug).one()
+        link.created_at = base - timedelta(hours=1)  # the link is older than its changes
+        for i in range(switches):
+            db.add(LinkToggle(link_id=link.id, active=i % 2 == 1, at=base + timedelta(minutes=i)))
+        for i in range(edits):
+            db.add(LinkEdit(link_id=link.id, old_url=f"https://old.example.com/{i}",
+                            new_url=f"https://new.example.com/{i}",
+                            at=base + timedelta(minutes=i, seconds=30)))
+        db.commit()
+
+
+def activity_page(client, app, slug="lnk"):
+    return client.get(f"/dashboard/links/{link_id(app, slug)}").text
+
+
+def log_section(page):
+    return page.split("<h2>Activity log", 1)[1].split("</section>", 1)[0]
+
+
+def parts(page):
+    """(rows inside the 'earlier changes' box, rows shown outside it) of the activity log."""
+    section = log_section(page)
+    if '<details class="more-changes">' not in section:
+        return [], re.findall(r"<li>", section)
+    inside = section.split('<details class="more-changes">', 1)[1].split("</details>", 1)
+    return re.findall(r"<li>", inside[0]), re.findall(r"<li>", inside[1])
 
 
 def at(day: datetime, hour: int, minute: int = 0) -> datetime:
@@ -114,55 +137,119 @@ def test_events_are_in_time_order_and_mark_the_future():
 # ---- the stats page -------------------------------------------------------------------------
 
 
-def test_stats_page_shows_created_time_log_and_timeline(alice, app):
+def test_stats_page_shows_created_time_and_the_changes_but_no_daily_table(alice, app):
     make(alice)
     tweak(app, created_at=utcnow() - timedelta(days=3))
-    page = alice.get(f"/dashboard/links/{link_id(app)}").text
+    page = activity_page(alice, app)
     assert "Activity log" in page and "created <time" in page and "Created" in page
-    assert page.count("/day/") == 4  # three days ago ... today
-    today = utcnow().date()
-    assert log_row(page, today)[0] == "Active"
-    assert "Click a day to see its clicks hour by hour." in page
+    assert "/day/" not in page and "Click a day to see" not in page
+    assert "Showing the last" not in page and "<th>Date</th>" not in page
+    assert "more-changes" not in page and "earlier change" not in page
 
 
-def test_log_shows_scheduled_and_expired_days(alice, app):
+def test_log_shows_goes_live_and_expired(alice, app):
     make(alice, "sched")
     tweak(app, "sched", created_at=utcnow() - timedelta(days=2),
           starts_at=utcnow() + timedelta(days=2))
-    page = alice.get(f"/dashboard/links/{link_id(app, 'sched')}").text
-    assert log_row(page, utcnow().date())[0] == "Scheduled"
-    assert "Goes live" in page
+    assert "Goes live" in activity_page(alice, app, "sched")
 
     make(alice, "gone")
     tweak(app, "gone", created_at=utcnow() - timedelta(days=5),
           expires_at=utcnow() - timedelta(days=2))
-    page = alice.get(f"/dashboard/links/{link_id(app, 'gone')}").text
-    assert log_row(page, utcnow().date())[0] == "Expired"
-    assert "Expired" in page
+    assert "Expired" in activity_page(alice, app, "gone")
 
 
-def test_log_is_cut_to_the_last_30_days(alice, app):
+def test_every_kind_of_change_is_listed(alice, app):
     make(alice)
-    tweak(app, created_at=utcnow() - timedelta(days=100))
-    page = alice.get(f"/dashboard/links/{link_id(app)}").text
-    assert page.count("/day/") == 30
-    assert "Showing the last 30 days." in page
+    add_changes(app, switches=2, edits=1)
+    page = activity_page(alice, app)
+    for words in ("Created", "Deactivated", "Activated", "Destination changed",
+                  "https://old.example.com/0", "https://new.example.com/0"):
+        assert words in page
 
 
-def test_log_counts_clicks_in_the_visitors_own_days(alice, app):
+def test_a_few_changes_have_no_button(alice, app):
     make(alice)
-    tweak(app, created_at=utcnow() - timedelta(days=4))
-    when = at(utcnow() - timedelta(days=1), 20)  # 20:00 UTC is 01:30 the next day in India
-    add_click(app, when)
-    url = f"/dashboard/links/{link_id(app)}"
+    add_changes(app, switches=9)  # 9 + created = 10: all of them fit
+    page = activity_page(alice, app)
+    assert "more-changes" not in page and parts(page) == ([], ["<li>"] * 10)
 
-    assert log_row(alice.get(url).text, when.date()) == ("Active", 1)  # no cookie: UTC days
 
+def test_many_changes_hide_the_older_ones_behind_a_button(alice, app):
+    make(alice)
+    add_changes(app, switches=12)  # 12 + created = 13: the 10 latest show, 3 wait
+    page = activity_page(alice, app)
+    inside, outside = parts(page)
+    assert len(inside) == 3 and len(outside) == 10
+    assert "Show 3 earlier changes" in page and "Hide earlier changes" in page
+    assert '<summary class="btn small ghost">' in page
+    box = log_section(page).split('<details class="more-changes">', 1)[1].split("</details>", 1)
+    assert "Created" in box[0]  # the oldest are in the box, in time order
+    assert "Created" not in box[1]
+
+
+def test_one_older_change_says_change_not_changes(alice, app):
+    make(alice)
+    add_changes(app, switches=10)  # 10 + created = 11
+    page = activity_page(alice, app)
+    assert "Show 1 earlier change<" in page and "Show 1 earlier changes" not in page
+
+
+def test_older_destination_changes_are_still_reachable(alice, app):
+    make(alice)
+    add_changes(app, edits=14)  # more than the old limit of 10
+    page = activity_page(alice, app)
+    box = log_section(page).split('<details class="more-changes">', 1)[1].split("</details>", 1)[0]
+    assert "https://old.example.com/0" in box and "https://new.example.com/0" in box
+    assert page.count("Destination changed") == 14
+    assert "Show 5 earlier changes" in page
+
+
+def test_the_log_lists_up_to_the_cap_of_each_kind_and_keeps_the_latest():
+    link = fake(NOW - timedelta(days=2))
+    toggles = [SimpleNamespace(at=NOW - timedelta(minutes=i), active=bool(i % 2))
+               for i in range(EVENT_CAP + 50)]
+    events = link_events(link, NOW, toggles)
+    assert len(events) == 1 + EVENT_CAP
+    assert events[-1]["at"] == NOW - timedelta(minutes=0)  # the newest is kept
+    assert min(e["at"] for e in events[1:]) == NOW - timedelta(minutes=EVENT_CAP - 1)
+
+
+def test_the_visitors_time_zone_is_still_named(alice, app):
+    make(alice)
     alice.cookies.set("tz", "Asia/Kolkata")
-    page = alice.get(url).text
-    assert "(Asia/Kolkata)" in page
-    assert log_row(page, when.astimezone(IST).date())[1] == 1
-    assert log_row(page, when.date())[1] == 0
+    assert "(Asia/Kolkata)" in activity_page(alice, app)
+
+
+def test_the_day_page_is_still_there_but_the_stats_page_no_longer_links_to_it(alice, app):
+    make(alice)
+    add_click(app, utcnow())
+    lid = link_id(app)
+    today = utcnow().date().isoformat()
+    assert alice.get(f"/dashboard/links/{lid}/day/{today}").status_code == 200
+    assert f"/day/{today}" not in alice.get(f"/dashboard/links/{lid}").text
+
+
+@pytest.mark.parametrize("lang, plural, hide", [
+    ("hi", "३ पिछले बदलाव दिखाएँ", "पिछले बदलाव छिपाएँ"),
+    ("gu", "૩ અગાઉના ફેરફારો બતાવો", "અગાઉના ફેરફારો છુપાવો"),
+])
+def test_the_earlier_changes_button_is_translated(alice, app, lang, plural, hide):
+    make(alice)
+    add_changes(app, switches=12)
+    alice.post("/language", data={"lang": lang, "next": "/"})
+    page = activity_page(alice, app)
+    assert plural in page and hide in page
+    assert "earlier change" not in page and "Hide earlier" not in page
+
+
+def test_the_button_style_needs_no_script_and_uses_only_the_colour_variables():
+    css = Path("app/static/style.css").read_text(encoding="utf-8")
+    text = "\n".join(line for line in css.splitlines() if line.startswith(".more-changes"))
+    for rule in (".more-changes > summary", ".more-changes[open] .when-closed",
+                 ".more-changes[open] .when-open", "::-webkit-details-marker"):
+        assert rule in text
+    assert not re.search(r"#[0-9a-fA-F]{3,8}\b|rgba?\(", text)
 
 
 @pytest.mark.parametrize("bad", ["../../etc/passwd", "Nope/Zone", "x" * 80, "A/B/C/D", ""])
@@ -243,4 +330,4 @@ def test_activity_pages_are_translated(alice, app, lang):
     for url in (f"/dashboard/links/{lid}", f"/dashboard/links/{lid}/day/{today}"):
         page = alice.get(url).text
         assert "Activity log" not in page and "Clicks per hour" not in page
-        assert "Click a day to see" not in page and "Busiest hour" not in page
+        assert "Busiest hour" not in page

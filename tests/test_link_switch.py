@@ -217,13 +217,13 @@ def test_the_schedule_still_wins_for_closed_days():
     assert day_state(later, TODAY, timezone.utc, NOW, toggles) == "scheduled"
 
 
-def test_events_list_the_switches_in_order_and_keep_only_the_latest_ten():
+def test_events_list_the_switches_in_order_and_all_of_them_up_to_the_cap():
     toggles = []
     for i in range(30):
         toggles.append(Row(at=NOW - timedelta(days=4, hours=-i), active=bool(i % 2)))
     events = link_events(link(), NOW, toggles)
     keys = [e["key"] for e in events]
-    assert keys[0] == "created" and len(events) == 11
+    assert keys[0] == "created" and len(events) == 31  # created + all 30 switches
     assert [e["at"] for e in events] == sorted(e["at"] for e in events)
     assert set(keys[1:]) == {"on", "off"}
 

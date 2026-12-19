@@ -3,7 +3,7 @@
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 
-from app.activity import link_events
+from app.activity import EVENT_CAP, link_events
 from app.models import Link, LinkEdit
 
 OLD = "https://example.com/old"
@@ -100,13 +100,16 @@ def test_deleting_a_link_deletes_its_history(alice, app):
         assert db.query(LinkEdit).count() == 0
 
 
-def test_only_the_ten_latest_changes_are_listed():
+def test_every_change_is_listed_in_order_up_to_the_cap():
     now = datetime(2026, 11, 15, tzinfo=timezone.utc)
-    link = SimpleNamespace(created_at=now - timedelta(days=30), starts_at=None, expires_at=None)
-    changes = [SimpleNamespace(at=now - timedelta(days=20 - i), old_url=f"o{i}", new_url=f"n{i}")
-               for i in range(14)]
+    link = SimpleNamespace(created_at=now - timedelta(days=300), starts_at=None, expires_at=None)
+    changes = [SimpleNamespace(at=now - timedelta(days=EVENT_CAP + 20 - i), old_url=f"o{i}",
+                               new_url=f"n{i}") for i in range(EVENT_CAP + 14)]
     shown = [e for e in link_events(link, now, (), None, changes) if e["key"] == "dest"]
-    assert len(shown) == 10 and shown[0]["old"] == "o4" and shown[-1]["new"] == "n13"
+    assert len(shown) == EVENT_CAP  # the latest ones, oldest first
+    assert shown[0]["old"] == "o14" and shown[-1]["new"] == f"n{EVENT_CAP + 13}"
+    few = [e for e in link_events(link, now, (), None, changes[:14]) if e["key"] == "dest"]
+    assert len(few) == 14 and few[0]["old"] == "o0"  # nothing is cut below the cap
     assert link_events(link, now) == link_events(link, now, (), None, ())
 
 

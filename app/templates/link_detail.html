@@ -40,11 +40,8 @@
 ] %}
 {{ analytics(cards) }}
 
-<section>
-  {% set day_tags = {'active': ['ok', _('Active')], 'partial': ['warn', _('Partly active')], 'scheduled': ['warn', _('Scheduled')], 'expired': ['bad', _('Expired')], 'inactive': ['off', _('Inactive')], 'limit': ['bad', _('Limit reached')]} %}
-  <h2>{{ _("Activity log") }} <small class="muted">({{ tz_name }})</small></h2>
-  <ul class="plain">
-    {% for e in events %}
+{% macro change_rows(rows) %}
+    {% for e in rows %}
       <li>
         <span>
           {% if e.key == 'created' %}{{ _("Created") }}
@@ -58,25 +55,16 @@
         <b><time data-utc="{{ e.at|utc_iso }}">{{ e.at|utc_text }}</time></b>
       </li>
     {% endfor %}
-  </ul>
-  <div class="tablewrap">
-  <table>
-    <thead><tr>
-      <th>{{ _("Date") }}</th><th>{{ _("Status") }}</th><th class="num">{{ _("Clicks") }}</th>
-    </tr></thead>
-    <tbody>
-    {% for row in log %}
-      <tr>
-        <td><a href="/dashboard/links/{{ link.id }}/day/{{ row.iso }}">{{ row.label }}</a></td>
-        <td><span class="tag {{ day_tags[row.state][0] }}">{{ day_tags[row.state][1] }}</span></td>
-        <td class="num">{{ row.count|num }}</td>
-      </tr>
-    {% endfor %}
-    </tbody>
-  </table>
-  </div>
-  <p class="muted"><small>{{ _("Click a day to see its clicks hour by hour.") }}
-    {% if log_cut %}{{ _("Showing the last {n} days.", n=log_days) }}{% endif %}</small></p>
+{% endmacro %}
+<section>
+  <h2>{{ _("Activity log") }} <small class="muted">({{ tz_name }})</small></h2>
+  {% if older_events %}
+  <details class="more-changes">
+    <summary class="btn small ghost"><span class="when-closed">{{ _n("Show {n} earlier change", "Show {n} earlier changes", older_events|length) }}</span><span class="when-open">{{ _("Hide earlier changes") }}</span></summary>
+    <ul class="plain">{{ change_rows(older_events) }}</ul>
+  </details>
+  {% endif %}
+  <ul class="plain">{{ change_rows(events) }}</ul>
 </section>
 
 <section class="audience" id="audience">

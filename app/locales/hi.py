@@ -357,14 +357,10 @@ MESSAGES = {
         "{date} की गतिविधि",
     "Busiest hour: {time}":
         "सबसे व्यस्त घंटा: {time}",
-    "Click a day to see its clicks hour by hour.":
-        "किसी दिन पर क्लिक करके उसके क्लिक घंटे-दर-घंटे देखें।",
     "Clicks per hour":
         "प्रति घंटा क्लिक",
     "Created":
         "बनाया गया",
-    "Date":
-        "तारीख़",
     "Expires":
         "समाप्त होगा",
     "Goes live":
@@ -375,8 +371,6 @@ MESSAGES = {
         "इस दिन कोई क्लिक नहीं हुआ।",
     "Partly active":
         "आंशिक रूप से चालू",
-    "Showing the last {n} days.":
-        "पिछले {n} दिन दिखाए जा रहे हैं।",
     "Went live":
         "चालू हुआ",
     "created {time}":
@@ -790,8 +784,14 @@ MESSAGES = {
         "देखें कि आपके लिंक पर कौन क्लिक करता है।",
     "Tick a link and press Analytics.":
         "एक लिंक चुनें और \"एनालिटिक्स\" दबाएँ।",
-    "Read the graphs of clicks by hour and by day. Click a day to see its hours.":
-        "घंटे और दिन के अनुसार क्लिक के ग्राफ़ देखें। किसी दिन पर क्लिक करके उसके घंटे देखें।",
+    "Read the graphs of clicks by hour and by day. The activity log lists every change of the link; press Show earlier changes to see the older ones.":
+        "घंटे और दिन के अनुसार क्लिक के ग्राफ़ देखें। गतिविधि लॉग में लिंक का हर बदलाव दिखता है; पुराने बदलाव देखने के लिए \"पिछले बदलाव दिखाएँ\" दबाएँ।",
+    "Show {n} earlier change":
+        "{n} पिछला बदलाव दिखाएँ",
+    "Show {n} earlier changes":
+        "{n} पिछले बदलाव दिखाएँ",
+    "Hide earlier changes":
+        "पिछले बदलाव छिपाएँ",
     "Further down, the Audience section shows where visitors come from, what they use, where they are, and the best time of day.":
         "नीचे \"दर्शक\" भाग दिखाता है कि विज़िटर कहाँ से आते हैं, क्या इस्तेमाल करते हैं, कहाँ हैं, और दिन का सबसे अच्छा समय कौन-सा है।",
     "To compare links, tick several and press Analytics.":

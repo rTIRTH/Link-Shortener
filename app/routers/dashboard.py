@@ -90,7 +90,7 @@ def digits_in(lang: str):
 
 
 MAX_COMPARE = 8  # how many links can share one graph
-LOG_DAYS = 30  # how many days the activity log shows
+EVENTS_SHOWN = 10  # changes shown in the activity log; the older ones are behind a button
 AUDIENCE_RANGES = (7, 30, 90, 365)  # the choices on the audience switch (days)
 DEFAULT_RANGE = 30
 # Colour-blind-friendly palette (Okabe-Ito); one colour per compared link.
@@ -871,11 +871,8 @@ def link_detail(
     lang = get_lang(request)
     now = utcnow()
     today = local_date(now, tz)
-    created_day = local_date(link.created_at, tz)
 
-    # the activity log: newest day first, from today back to the day the link was created
-    first_log_day = max(created_day, today - timedelta(days=LOG_DAYS - 1))
-    since = day_window(min(first_log_day, today - timedelta(days=13)), tz)[0]
+    since = day_window(today - timedelta(days=13), tz)[0]  # the charts show the last 14 days
     clicks = list(
         db.scalars(select(Click).where(Click.link_id == link.id, Click.clicked_at >= since))
     )
@@ -959,17 +956,8 @@ def link_detail(
         aria=translate(lang, "Devices"), center=num(aud["total"]),
     )
 
-    log = []
-    for i in range((today - first_log_day).days + 1):
-        d = today - timedelta(days=i)
-        log.append({
-            "iso": d.isoformat(), "label": format_date(d, lang, year=True),
-            "state": day_state(link, d, tz, now, link.toggles, limit_reached_at(link)),
-            "count": per_day.get(d, 0),
-        })
-
-    recent_start = day_window(today - timedelta(days=13), tz)[0]
-    recent = [c for c in clicks if as_utc(c.clicked_at) >= recent_start]
+    events = link_events(link, now, link.toggles, limit_reached_at(link), link.edits)
+    recent = [c for c in clicks if as_utc(c.clicked_at) >= since]
     return render(
         request, "link_detail.html", user, qr_version=QrStyle.of(link).version,
         link=link,
@@ -989,11 +977,9 @@ def link_detail(
         best_hours=best_hours,
         device_donut=device_donut,
         returning_pct=round(100 * aud["returning"] / aud["unique"]) if aud["unique"] else 0,
-        events=link_events(link, now, link.toggles, limit_reached_at(link), link.edits),
+        events=events[-EVENTS_SHOWN:],
+        older_events=events[:-EVENTS_SHOWN],
         tags=tag_chips(link),
-        log=log,
-        log_cut=created_day < first_log_day,
-        log_days=LOG_DAYS,
         tz_name=tz_name,
     )
 
