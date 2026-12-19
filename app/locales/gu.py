@@ -949,6 +949,69 @@ MESSAGES = {
         "સૉફ્ટ ક્લે",
     "Pastel and puffy":
         "પેસ્ટલ રંગ અને નરમ ઉભાર",
+    # ---- Unshorten page ----
+    "Unshorten":
+        "અસલી લિંક",
+    "Unshorten a link":
+        "ટૂંકી લિંકનું અસલી સરનામું જુઓ",
+    "Free for now":
+        "હાલ મફત",
+    "Paste a short link to see where it really goes, without opening the page.":
+        "ટૂંકી લિંક પેસ્ટ કરો અને પેજ ખોલ્યા વિના જુઓ કે તે ખરેખર ક્યાં જાય છે.",
+    "Paste the short link":
+        "ટૂંકી લિંક પેસ્ટ કરો",
+    "We follow the redirects":
+        "અમે રીડાયરેક્ટને અનુસરીએ છીએ",
+    "You see the real address":
+        "તમને અસલી સરનામું દેખાય છે",
+    "Original link":
+        "અસલી લિંક",
+    "Copy":
+        "કૉપિ કરો",
+    "Open":
+        "ખોલો",
+    "Final status {code}":
+        "અંતિમ સ્થિતિ {code}",
+    "{n} redirect":
+        "{n} રીડાયરેક્ટ",
+    "{n} redirects":
+        "{n} રીડાયરેક્ટ",
+    "Site: {host}":
+        "સાઇટ: {host}",
+    "Path it followed":
+        "જે રસ્તે તે ગઈ",
+    "We only read where the link leads, and we do not download the page. Open it only if you trust it.":
+        "અમે ફક્ત એ જોઈએ છીએ કે લિંક ક્યાં જાય છે, પેજ ડાઉનલોડ કરતા નથી. તેના પર ભરોસો હોય તો જ તેને ખોલો.",
+    "See where a short link really goes before you open it.":
+        "ટૂંકી લિંક ખોલતા પહેલા જુઓ કે તે ખરેખર ક્યાં જાય છે.",
+    "Open Unshorten in the top bar and paste any short link, from this site or from another.":
+        "ઉપરની પટ્ટીમાં \"અસલી લિંક\" ખોલો અને કોઈ પણ ટૂંકી લિંક પેસ્ટ કરો, આ સાઇટની હોય કે બીજી કોઈ સાઇટની.",
+    "Press Unshorten. We follow the link for you and list every step it takes.":
+        "\"અસલી લિંક\" દબાવો. અમે તમારા માટે લિંકને અનુસરીએ છીએ અને તેના દરેક પગલાંની યાદી બતાવીએ છીએ.",
+    "The original link is shown at the top. Press Copy to copy it, or Open to visit it.":
+        "અસલી લિંક સૌથી ઉપર દેખાય છે. તેને કૉપિ કરવા \"કૉપિ કરો\" દબાવો, અથવા ખોલવા માટે \"ખોલો\" દબાવો.",
+    "Addresses on the unsafe list or inside a private network are never opened, and a password-protected link of this site does not give its destination away.":
+        "અસુરક્ષિત યાદીના કે ખાનગી નેટવર્કની અંદરના સરનામાં ક્યારેય ખોલવામાં આવતા નથી, અને આ સાઇટની પાસવર્ડવાળી લિંક પોતાનું ગંતવ્ય જણાવતી નથી.",
+    "This address is on a list of unsafe sites, so we did not open it.":
+        "આ સરનામું અસુરક્ષિત સાઇટોની યાદીમાં છે, તેથી અમે તેને ખોલ્યું નથી.",
+    "This address points inside a private network, so we did not open it.":
+        "આ સરનામું ખાનગી નેટવર્કની અંદર જાય છે, તેથી અમે તેને ખોલ્યું નથી.",
+    "This is not a normal web address, so we did not open it.":
+        "આ સામાન્ય વેબ સરનામું નથી, તેથી અમે તેને ખોલ્યું નથી.",
+    "We could not find that address. Check that it is typed correctly.":
+        "અમને તે સરનામું મળ્યું નથી. તપાસો કે તે સાચું લખાયું છે.",
+    "That site did not answer, so we stopped here.":
+        "તે સાઇટે જવાબ આપ્યો નહીં, તેથી અમે અહીં અટકી ગયા.",
+    "This took too long, so we stopped here.":
+        "આમાં બહુ વાર લાગતી હતી, તેથી અમે અહીં અટકી ગયા.",
+    "This link redirects too many times, so we stopped after {n} steps.":
+        "આ લિંક બહુ વાર આગળ મોકલે છે, તેથી અમે {n} પગલાં પછી અટકી ગયા.",
+    "This link goes round in a circle, so we stopped here.":
+        "આ લિંક ગોળ ગોળ ફરે છે, તેથી અમે અહીં અટકી ગયા.",
+    "This link is protected by a password, so its destination is not shown.":
+        "આ લિંક પાસવર્ડથી સુરક્ષિત છે, તેથી તેનું ગંતવ્ય બતાવવામાં આવતું નથી.",
+    "This is a page of this site, not a short link.":
+        "આ આ સાઇટનું એક પેજ છે, ટૂંકી લિંક નથી.",
     "Unknown colour scheme.":
         "અજ્ઞાત રંગ યોજના.",
     # ---- mode button ----

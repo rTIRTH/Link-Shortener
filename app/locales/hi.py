@@ -949,6 +949,69 @@ MESSAGES = {
         "सॉफ़्ट क्ले",
     "Pastel and puffy":
         "पेस्टल रंग और मुलायम उभार",
+    # ---- Unshorten page ----
+    "Unshorten":
+        "असली लिंक",
+    "Unshorten a link":
+        "छोटे लिंक का असली पता देखें",
+    "Free for now":
+        "अभी मुफ़्त",
+    "Paste a short link to see where it really goes, without opening the page.":
+        "छोटा लिंक चिपकाएँ और पेज खोले बिना देखें कि वह असल में कहाँ जाता है।",
+    "Paste the short link":
+        "छोटा लिंक चिपकाएँ",
+    "We follow the redirects":
+        "हम रीडायरेक्ट के पीछे-पीछे जाते हैं",
+    "You see the real address":
+        "आपको असली पता दिखता है",
+    "Original link":
+        "असली लिंक",
+    "Copy":
+        "कॉपी करें",
+    "Open":
+        "खोलें",
+    "Final status {code}":
+        "अंतिम स्थिति {code}",
+    "{n} redirect":
+        "{n} रीडायरेक्ट",
+    "{n} redirects":
+        "{n} रीडायरेक्ट",
+    "Site: {host}":
+        "साइट: {host}",
+    "Path it followed":
+        "जिस रास्ते से यह गया",
+    "We only read where the link leads, and we do not download the page. Open it only if you trust it.":
+        "हम सिर्फ़ यह देखते हैं कि लिंक कहाँ जाता है, पेज डाउनलोड नहीं करते। इसे तभी खोलें जब आपको इस पर भरोसा हो।",
+    "See where a short link really goes before you open it.":
+        "छोटा लिंक खोलने से पहले देखें कि वह असल में कहाँ जाता है।",
+    "Open Unshorten in the top bar and paste any short link, from this site or from another.":
+        "ऊपर की पट्टी में \"असली लिंक\" खोलें और कोई भी छोटा लिंक चिपकाएँ, चाहे इस साइट का हो या किसी और का।",
+    "Press Unshorten. We follow the link for you and list every step it takes.":
+        "\"असली लिंक\" दबाएँ। हम आपके लिए लिंक का पीछा करते हैं और उसके हर कदम की सूची दिखाते हैं।",
+    "The original link is shown at the top. Press Copy to copy it, or Open to visit it.":
+        "असली लिंक सबसे ऊपर दिखता है। उसे कॉपी करने के लिए \"कॉपी करें\" दबाएँ, या देखने के लिए \"खोलें\" दबाएँ।",
+    "Addresses on the unsafe list or inside a private network are never opened, and a password-protected link of this site does not give its destination away.":
+        "असुरक्षित सूची के या निजी नेटवर्क के अंदर के पते कभी नहीं खोले जाते, और इस साइट का पासवर्ड वाला लिंक अपनी मंज़िल नहीं बताता।",
+    "This address is on a list of unsafe sites, so we did not open it.":
+        "यह पता असुरक्षित साइटों की सूची में है, इसलिए हमने इसे नहीं खोला।",
+    "This address points inside a private network, so we did not open it.":
+        "यह पता किसी निजी नेटवर्क के अंदर जाता है, इसलिए हमने इसे नहीं खोला।",
+    "This is not a normal web address, so we did not open it.":
+        "यह सामान्य वेब पता नहीं है, इसलिए हमने इसे नहीं खोला।",
+    "We could not find that address. Check that it is typed correctly.":
+        "हमें वह पता नहीं मिला। जाँच लें कि वह सही लिखा है।",
+    "That site did not answer, so we stopped here.":
+        "उस साइट ने जवाब नहीं दिया, इसलिए हम यहीं रुक गए।",
+    "This took too long, so we stopped here.":
+        "इसमें बहुत देर लग रही थी, इसलिए हम यहीं रुक गए।",
+    "This link redirects too many times, so we stopped after {n} steps.":
+        "यह लिंक बहुत बार आगे भेजता है, इसलिए हम {n} कदमों के बाद रुक गए।",
+    "This link goes round in a circle, so we stopped here.":
+        "यह लिंक गोल-गोल घूमता है, इसलिए हम यहीं रुक गए।",
+    "This link is protected by a password, so its destination is not shown.":
+        "यह लिंक पासवर्ड से सुरक्षित है, इसलिए इसकी मंज़िल नहीं दिखाई जाती।",
+    "This is a page of this site, not a short link.":
+        "यह इस साइट का एक पेज है, छोटा लिंक नहीं।",
     "Unknown colour scheme.":
         "अज्ञात रंग योजना।",
     # ---- mode button ----

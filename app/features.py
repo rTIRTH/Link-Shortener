@@ -9,7 +9,7 @@ Every page and route already asks `can()` (templates call `can('tags')`), so not
 # Every feature that can be put behind a plan. Basics (links, QR codes, analytics, schedule,
 # password) are deliberately not listed: they stay free.
 FEATURES = ("click_limit", "tags", "archive", "csv_import", "preview", "utm", "qr_style",
-            "color_schemes", "alerts", "bulk_edit")
+            "color_schemes", "alerts", "bulk_edit", "unshorten")
 
 PAID: frozenset[str] = frozenset()  # later e.g. frozenset({"click_limit", "tags"})
 
@@ -17,6 +17,13 @@ PAID: frozenset[str] = frozenset()  # later e.g. frozenset({"click_limit", "tags
 def has_paid_plan(user) -> bool:
     """Plans do not exist yet. This is the one place to change when they do."""
     return False
+
+
+def is_free(feature: str) -> bool:
+    """True while nobody needs a plan for it (pages show a "Free for now" badge)."""
+    if feature not in FEATURES:
+        raise KeyError(feature)
+    return feature not in PAID
 
 
 def can(user, feature: str) -> bool:

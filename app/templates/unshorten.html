@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}{{ _("Unshorten") }} · Link Shortener{% endblock %}
+
+{% block content %}
+{% set on = can('unshorten') %}
+<h1 class="us-title">{{ _("Unshorten a link") }}{% if on and free_now('unshorten') %}<span class="tag lock">{{ _("Free for now") }}</span>{% endif %}</h1>
+<p class="muted">{{ _("Paste a short link to see where it really goes, without opening the page.") }}</p>
+{% if error %}<div class="flash error" role="alert">{{ error }}</div>{% endif %}
+
+<section class="panel">
+  <form method="post" action="/unshorten">
+    <label for="us-url">{{ _("Short link") }}</label>
+    <div class="us-row">
+      <input id="us-url" name="short_url" type="text" value="{{ typed }}" maxlength="2048" required inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://bit.ly/3xYzAbc" {% if not on %}disabled{% endif %}>
+      <button class="btn" type="submit" {% if not on %}disabled{% endif %}>{{ _("Unshorten") }}</button>
+    </div>
+    {% if not on %}<p class="lock-note">{{ icon('lock') }}{{ _("This feature is part of a paid plan.") }}</p>{% endif %}
+  </form>
+</section>
+
+{% if result %}
+{% set found = result.trace %}
+{% set last = found.steps[-1] if found.steps else none %}
+<section class="panel us-result" id="us-result">
+  <div class="us-label">{{ _("Original link") }}</div>
+  <div class="us-final-row">
+    <div class="us-final mono" id="us-final">{{ found.final }}</div>
+    <button class="btn small ghost has-icon" type="button" id="us-copy" data-copy-from="us-final">{{ icon('copy') }}<span>{{ _("Copy") }}</span></button>
+    {% if found.can_open %}<a class="btn small ghost" href="{{ found.final }}" target="_blank" rel="noopener noreferrer nofollow">{{ _("Open") }}</a>{% endif %}
+  </div>
+  <p class="muted us-status" id="us-status" role="status" hidden></p>
+  <div class="us-chips">
+    {% if last and last.code %}<span class="tag {{ 'ok' if last.code < 400 else 'bad' }}">{{ _("Final status {code}", code=last.code|num) }}</span>{% endif %}
+    <span class="tag">{{ _n("{n} redirect", "{n} redirects", found.redirects) }}</span>
+    {% if result.host %}<span class="tag">{{ _("Site: {host}", host=result.host) }}</span>{% endif %}
+  </div>
+  {% if result.problem %}<p class="us-problem" role="status">{{ result.problem }}</p>{% endif %}
+  <div class="us-label">{{ _("Path it followed") }}</div>
+  <ol class="us-path">
+    {% for step in found.steps %}
+    <li><span class="mono us-n">{{ loop.index|num }}</span><span class="mono us-url">{{ step.url }}</span>{% if step.code %}<span class="mono us-code">{{ step.code|num }}</span>{% endif %}</li>
+    {% endfor %}
+  </ol>
+  <p class="muted us-note">{{ _("We only read where the link leads, and we do not download the page. Open it only if you trust it.") }}</p>
+</section>
+{% else %}
+<ol class="us-steps">
+  <li><b>{{ 1|num }}</b> {{ _("Paste the short link") }}</li>
+  <li><b>{{ 2|num }}</b> {{ _("We follow the redirects") }}</li>
+  <li><b>{{ 3|num }}</b> {{ _("You see the real address") }}</li>
+</ol>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+  <script src="/static/unshorten.js?v={{ js_version }}" defer></script>
+{% endblock %}

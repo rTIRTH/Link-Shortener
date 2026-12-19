@@ -20,6 +20,7 @@ from .routers import (
     language,
     redirect,
     tasks,
+    unshorten,
 )
 from .templating import BASE_DIR, render
 
@@ -70,5 +71,6 @@ def create_app(database_url: str | None = None) -> FastAPI:
     app.include_router(appearance.router)
     app.include_router(guide.router)
     app.include_router(tasks.router)
+    app.include_router(unshorten.router)
     app.include_router(redirect.router)
     return app

@@ -8,7 +8,8 @@ import pytest
 from app.models import Link
 
 SECTIONS = ["create", "schedule", "password", "limit", "alerts", "tags", "archive", "edit",
-            "duplicate", "preview", "utm", "analytics", "share", "bulk", "data", "safety"]
+            "duplicate", "preview", "utm", "analytics", "share", "bulk", "unshorten", "data",
+            "safety"]
 
 
 def cards(page):
@@ -65,6 +66,7 @@ def test_the_guide_names_buttons_that_really_exist(alice, app):
         alice.get("/dashboard?view=archived").text, alice.get(f"/dashboard/links/{one}/edit").text,
         alice.get(f"/dashboard/links/{one}").text, alice.get("/dashboard/links/import").text,
         alice.get("/dashboard/bulk").text,
+        alice.post("/unshorten", data={"short_url": "x.test/a"}).text,
         alice.get(f"/dashboard/bulk/edit?ids={one}&ids={two}").text,
     ]
     screens = unescape(" ".join(pages))
@@ -78,7 +80,8 @@ def test_the_guide_names_buttons_that_really_exist(alice, app):
              "Email alerts", "When the click limit is reached",
              "About a day before the link ends", "When it reaches this many clicks",
              "Duplicate", "Duplicate link", "Tag selected", "Add tags", "Remove tags",
-             "Save changes", "Bulk", "Change this", "Edit selected", "Save all links"]
+             "Save changes", "Bulk", "Change this", "Edit selected", "Save all links",
+             "Unshorten", "Copy", "Open"]
     for label in named:
         assert label in screens, f"the guide mentions '{label}' but no screen has it"
         assert label in guide, f"'{label}' is not used in the guide any more"

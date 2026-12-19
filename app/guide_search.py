@@ -127,6 +127,14 @@ KEYWORDS: dict[str, str] = {
         "લિંક, બધી લિંક, એકસાથે, સાથે, એકસરખી સેટિંગ, પસંદ કરેલી, bulk edit, ek saath, "
         "sab links, kai link"
     ),
+    "unshorten": (
+        "unshorten, unshort, expand, expand link, expand url, url expander, link expander, "
+        "original link, real link, real address, where does it go, where does this link go, "
+        "destination of a short link, reveal, redirect chain, see destination, "
+        "अनशॉर्टन, असली लिंक, असली पता, लिंक कहाँ जाता है, मूल लिंक, लिंक खोलकर देखें, "
+        "અનશોર્ટન, અસલી લિંક, અસલી સરનામું, લિંક ક્યાં જાય છે, મૂળ લિંક, "
+        "asli link dekho, link kahan jata hai, asli address, link kya hai, link kyan jay che"
+    ),
     "data": (
         "import, export, csv, spreadsheet, excel, file, upload, backup, many links from "
         "file, bring links, migrate, last import, आयात, निर्यात, सीएसवी, एक्सेल, फ़ाइल, "

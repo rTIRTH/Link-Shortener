@@ -7,7 +7,7 @@ from fastapi.templating import Jinja2Templates
 from jinja2 import pass_context
 
 from .config import settings
-from .features import can
+from .features import can, is_free
 from .i18n import (
     LANGUAGES,
     format_date,
@@ -35,7 +35,7 @@ def _version(*names: str) -> str:
 templates.env.globals["css_version"] = _version("style.css")
 templates.env.globals["js_version"] = _version(
     "app.js", "datetime-picker.js", "photo-editor.js", "tags.js", "back.js", "utm.js", "mode.js",
-    "bulk.js",
+    "bulk.js", "unshorten.js",
 )
 
 
@@ -112,6 +112,7 @@ def render(request: Request, name: str, user=None, status_code: int = 200, **con
     context["js_i18n"] = js_data(lang)
     context["user"] = user
     context["can"] = lambda feature: can(user, feature)  # paid-plan gate (see features.py)
+    context["free_now"] = is_free  # True while the feature needs no plan ("Free for now" badge)
     context["is_admin"] = bool(user and user.username in settings.admin_usernames)
     context["flashes"] = request.session.pop("_flashes", [])
     return templates.TemplateResponse(request, name, context, status_code=status_code)

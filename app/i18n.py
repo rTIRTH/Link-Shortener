@@ -7,6 +7,7 @@ from datetime import date
 
 from markupsafe import Markup
 
+from . import unshorten
 from .locales import gu, hi
 
 LANGUAGES = {"en": "English", "hi": "हिन्दी", "gu": "ગુજરાતી"}  # each in its own script
@@ -127,6 +128,8 @@ EXTRA_KEYS = [
     "This web address is on a list of unsafe sites, so it can't be shortened.",
     "Heads up: that address did not answer when we checked it. The link was saved anyway, "
     "but please make sure the address is correct.",
+    # the Unshorten notes are module constants in app/unshorten.py
+    *unshorten.NOTES,
     "Not Found", "Method Not Allowed",
     "Cat", "Dog", "Fox", "Panda", "Rabbit", "Bear", "Frog", "Owl", "Penguin", "Pig", "Lion",
     "Tiger", "Monkey", "Koala", "Mouse", "Chicken", "Duck", "Elephant", "Wolf", "Raccoon",

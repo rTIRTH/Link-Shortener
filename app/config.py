@@ -63,6 +63,8 @@ class Settings:
             d.strip().lower().lstrip(".") for d in os.getenv("BLOCKED_DOMAINS", "").split(",")
             if d.strip()
         )
+        # Unshorten: how many short links one person may look up per hour (see app/unshorten.py)
+        self.unshorten_per_hour = int(os.getenv("UNSHORTEN_PER_HOUR", "30"))
         # optional: a free key from Google Safe Browsing
         self.safe_browsing_key = os.getenv("SAFE_BROWSING_API_KEY", "")
         # Comma-separated usernames allowed to open /admin, e.g. "r_tirth,alice"

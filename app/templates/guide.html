@@ -25,6 +25,7 @@
   ('analytics', _("Analytics")),
   ('share', _("Share and QR codes")),
   ('bulk', _("Bulk")),
+  ('unshorten', _("Unshorten a link")),
   ('data', _("Import and export")),
   ('safety', _("Safety check")),
 ] %}
@@ -157,6 +158,13 @@
     <li>{{ _("At the top, tick Change this next to each setting you want to give to all the links, then fill it in. The boxes of every link below fill in at once.") }}</li>
     <li>{{ _("Below, change anything on a single link. What you type on a link always wins over the top.") }}</li>
     <li>{{ _("Press Save all links. You are asked to confirm when the top is used, and a link that cannot take the new settings shows the reason on its own card.") }}</li>
+  {% endcall %}
+
+  {% call feature('unshorten', _("Unshorten a link"), _("See where a short link really goes before you open it.")) %}
+    <li>{{ _("Open Unshorten in the top bar and paste any short link, from this site or from another.") }}</li>
+    <li>{{ _("Press Unshorten. We follow the link for you and list every step it takes.") }}</li>
+    <li>{{ _("The original link is shown at the top. Press Copy to copy it, or Open to visit it.") }}</li>
+    <li>{{ _("Addresses on the unsafe list or inside a private network are never opened, and a password-protected link of this site does not give its destination away.") }}</li>
   {% endcall %}
 
   {% call feature('data', _("Import and export"), _("Move your links in and out with a spreadsheet file.")) %}
