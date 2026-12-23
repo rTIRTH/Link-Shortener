@@ -407,12 +407,8 @@ MESSAGES = {
         "अपने नाम वाले लिंक",
     "Pick your own short name or get a random code. Change your username and your old links keep working.":
         "अपना छोटा नाम चुनें या अपने आप बना कोड पाएँ। यूज़रनेम बदलने पर भी आपके पुराने लिंक चलते रहते हैं।",
-    "See when each link was created, when it was active or inactive, and its clicks day by day.":
-        "देखें कि हर लिंक कब बना, कब चालू या निष्क्रिय रहा, और हर दिन उस पर कितने क्लिक आए।",
     "Hour by hour":
         "घंटे-दर-घंटे",
-    "Open any day to see its clicks hour by hour, in your own time zone.":
-        "किसी भी दिन को खोलकर अपने समय क्षेत्र में उसके क्लिक घंटे-दर-घंटे देखें।",
     "Select several links and compare their clicks in one graph.":
         "कई लिंक चुनें और उनके क्लिक एक ही ग्राफ़ में देखकर तुलना करें।",
     "Schedule links":
@@ -968,6 +964,30 @@ MESSAGES = {
         "अपना इंटरनेट कनेक्शन जाँचें, फिर दोबारा कोशिश करें।",
     "Try again":
         "दोबारा कोशिश करें",
+    "Install app":
+        "ऐप इंस्टॉल करें",
+    "Install the app":
+        "ऐप को इंस्टॉल करें",
+    "On iPhone or iPad":
+        "iPhone या iPad पर",
+    "On Android":
+        "Android पर",
+    "Open this page in Safari.":
+        "इस पेज को Safari में खोलें।",
+    "Tap the Share button.":
+        "शेयर बटन पर टैप करें।",
+    "Tap Add to Home Screen, then tap Add.":
+        "\"होम स्क्रीन में जोड़ें\" पर टैप करें, फिर \"जोड़ें\" पर टैप करें।",
+    "Open this page in Chrome.":
+        "इस पेज को Chrome में खोलें।",
+    "Tap the three-dot menu.":
+        "तीन बिंदु वाले मेनू पर टैप करें।",
+    "Tap Install app, then tap Install.":
+        "\"ऐप इंस्टॉल करें\" पर टैप करें, फिर \"इंस्टॉल करें\" पर टैप करें।",
+    "See every change of each link: when it was created, switched on or off, and when its destination changed.":
+        "हर लिंक का हर बदलाव देखें: कब बना, कब चालू या बंद हुआ और कब उसका गंतव्य बदला।",
+    "See today's clicks hour by hour, in your own time zone.":
+        "आज के क्लिक घंटे-दर-घंटे देखें, अपने समय क्षेत्र में।",
     # ---- Unshorten page ----
     "Unshorten":
         "असली लिंक",

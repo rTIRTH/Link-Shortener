@@ -407,12 +407,8 @@ MESSAGES = {
         "તમારા પોતાના નામની લિંક",
     "Pick your own short name or get a random code. Change your username and your old links keep working.":
         "તમારું પોતાનું ટૂંકું નામ પસંદ કરો અથવા આપમેળે બનેલો કોડ મેળવો. યુઝરનેમ બદલો તો પણ તમારી જૂની લિંક ચાલતી રહે છે.",
-    "See when each link was created, when it was active or inactive, and its clicks day by day.":
-        "દરેક લિંક ક્યારે બની, ક્યારે ચાલુ કે નિષ્ક્રિય રહી, અને દરરોજ તેના પર કેટલા ક્લિક આવ્યા તે જુઓ.",
     "Hour by hour":
         "કલાકે કલાકે",
-    "Open any day to see its clicks hour by hour, in your own time zone.":
-        "કોઈ પણ દિવસ ખોલીને તમારા સમય ક્ષેત્રમાં તેના ક્લિક કલાકે કલાકે જુઓ.",
     "Select several links and compare their clicks in one graph.":
         "ઘણી લિંક પસંદ કરો અને તેમના ક્લિકની એક જ ગ્રાફમાં સરખામણી કરો.",
     "Schedule links":
@@ -968,6 +964,30 @@ MESSAGES = {
         "તમારું ઇન્ટરનેટ કનેક્શન તપાસો, પછી ફરી પ્રયત્ન કરો.",
     "Try again":
         "ફરી પ્રયત્ન કરો",
+    "Install app":
+        "એપ ઇન્સ્ટોલ કરો",
+    "Install the app":
+        "એપ ઇન્સ્ટોલ કરો",
+    "On iPhone or iPad":
+        "iPhone અથવા iPad પર",
+    "On Android":
+        "Android પર",
+    "Open this page in Safari.":
+        "આ પેજ Safari માં ખોલો.",
+    "Tap the Share button.":
+        "શેર બટન પર ટેપ કરો.",
+    "Tap Add to Home Screen, then tap Add.":
+        "\"હોમ સ્ક્રીન પર ઉમેરો\" પર ટેપ કરો, પછી \"ઉમેરો\" પર ટેપ કરો.",
+    "Open this page in Chrome.":
+        "આ પેજ Chrome માં ખોલો.",
+    "Tap the three-dot menu.":
+        "ત્રણ ટપકાંવાળા મેનુ પર ટેપ કરો.",
+    "Tap Install app, then tap Install.":
+        "\"એપ ઇન્સ્ટોલ કરો\" પર ટેપ કરો, પછી \"ઇન્સ્ટોલ કરો\" પર ટેપ કરો.",
+    "See every change of each link: when it was created, switched on or off, and when its destination changed.":
+        "દરેક લિંકનો દરેક ફેરફાર જુઓ: ક્યારે બની, ક્યારે ચાલુ કે બંધ થઈ અને ક્યારે તેનું ગંતવ્ય બદલાયું.",
+    "See today's clicks hour by hour, in your own time zone.":
+        "આજના ક્લિક કલાક પ્રમાણે જુઓ, તમારા પોતાના સમય ઝોનમાં.",
     # ---- Unshorten page ----
     "Unshorten":
         "અસલી લિંક",

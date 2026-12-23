@@ -175,3 +175,79 @@ def test_the_guide_explains_how_to_install_it(client):
     page = client.get("/guide").text
     assert "Install as an app" in page and 'id="install"' in page
     assert "tap Install app" in page and "Add to Home Screen" in page
+
+
+# ---- the "Install app" button (start page and login page) -----------------------------------
+
+
+@pytest.mark.parametrize("path", ["/", "/login"])
+def test_the_start_page_and_the_login_page_have_the_install_button(make_client, path):
+    page = make_client().get(path).text
+    assert '<p class="install-row" id="install-row" hidden>' in page  # shown only where it can work
+    assert 'id="install-app">' in page and "<span>Install app</span>" in page
+    assert '<dialog id="install-dialog" class="share-dialog install-dialog"' in page
+    assert "Install the app" in page and 'id="install-close"' in page
+
+
+def test_the_start_page_keeps_its_buttons_where_they_were(make_client):
+    page = make_client().get("/").text
+    create = page.index('<a class="btn" href="/register">Create a free account</a>')
+    login = page.index('<a class="btn ghost" href="/login">Log in</a>')
+    assert create < login < page.index("install-row")
+    assert page.index("install-row") < page.index('<section class="facts">')
+
+
+def test_only_the_start_page_and_the_login_page_have_it(make_client, alice):
+    for path in ("/dashboard", "/guide", "/account", "/unshorten", "/dashboard/bulk"):
+        assert "install-dialog" not in alice.get(path).text, path
+    assert "install-dialog" not in make_client().get("/register").text
+
+
+def test_the_box_has_steps_for_iphone_and_for_android(make_client):
+    page = make_client().get("/login").text
+    ios = page.split('id="install-ios"', 1)[1].split("</div>", 1)[0]
+    android = page.split('id="install-android"', 1)[1].split("</div>", 1)[0]
+    assert "On iPhone or iPad" in ios and "Safari" in ios and "Add to Home Screen" in ios
+    assert "On Android" in android and "Chrome" in android and "Install app" in android
+    assert ios.count("<li>") == 3 and android.count("<li>") == 3
+    assert "hidden" in page.split('id="install-ios"', 1)[1][:10]  # the script shows the right one
+
+
+@pytest.mark.parametrize("lang, button, title, ios, android", [
+    ("hi", "ऐप इंस्टॉल करें", "ऐप को इंस्टॉल करें", "iPhone या iPad पर", "Android पर"),
+    ("gu", "એપ ઇન્સ્ટોલ કરો", "એપ ઇન્સ્ટોલ કરો", "iPhone અથવા iPad પર", "Android પર"),
+])
+def test_the_install_button_and_box_read_in_every_language(make_client, lang, button, title, ios,
+                                                           android):
+    visitor = make_client()
+    visitor.cookies.set("lang", lang)
+    page = visitor.get("/").text
+    for words in (button, title, ios, android):
+        assert words in page
+    for english in ("Install app<", "Install the app", "On iPhone or iPad", "Tap the Share button.",
+                    "Open this page in Chrome."):
+        assert english not in page
+
+
+def test_the_button_script_uses_the_browsers_own_install_box_and_keeps_a_fallback(client):
+    js = client.get("/static/pwa.js").text
+    for part in ("beforeinstallprompt", "event.preventDefault()", "offer.prompt()", "userChoice",
+                 "appinstalled", "(display-mode: standalone)", "window.navigator.standalone",
+                 "iPad|iPhone|iPod", "/Android/i", "showModal", "install-ios", "install-android"):
+        assert part in js, part
+    assert "row.hidden = true" in js  # gone once the app is installed
+
+
+def test_the_install_box_style_uses_no_colours_of_its_own():
+    css = open("app/static/style.css", encoding="utf-8").read()
+    starts = (".install-row", ".install-body")
+    rules = [line for line in css.splitlines() if line.startswith(starts)]
+    assert len(rules) == 5
+    assert not re.search(r"#[0-9a-fA-F]{3,8}\b|rgba?\(", "\n".join(rules))
+
+
+def test_the_start_page_cards_describe_what_the_site_does_now(make_client):
+    page = make_client().get("/").text
+    assert "See every change of each link" in page
+    assert "See today&#39;s clicks hour by hour, in your own time zone." in page
+    assert "day by day" not in page and "Open any day" not in page

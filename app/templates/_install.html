@@ -1,0 +1,30 @@
+{# The "Install app" button and its how-to box. static/pwa.js shows the row only where an app can be installed. #}
+{% from "_icons.html" import icon %}
+<p class="install-row" id="install-row" hidden>
+  <button type="button" class="btn ghost has-icon" id="install-app">{{ icon('download') }}<span>{{ _("Install app") }}</span></button>
+</p>
+<dialog id="install-dialog" class="share-dialog install-dialog" aria-labelledby="install-title">
+  <div class="pd-head">
+    <h2 id="install-title">{{ _("Install the app") }}</h2>
+    <button type="button" class="pd-close" id="install-close" aria-label="{{ _('Close') }}">&times;</button>
+  </div>
+  <div class="install-body">
+    <p class="muted">{{ _("Put Link Shortener on your phone's home screen so it opens like an app.") }}</p>
+    <div id="install-ios" hidden>
+      <p class="install-os">{{ _("On iPhone or iPad") }}</p>
+      <ol>
+        <li>{{ _("Open this page in Safari.") }}</li>
+        <li>{{ _("Tap the Share button.") }}</li>
+        <li>{{ _("Tap Add to Home Screen, then tap Add.") }}</li>
+      </ol>
+    </div>
+    <div id="install-android" hidden>
+      <p class="install-os">{{ _("On Android") }}</p>
+      <ol>
+        <li>{{ _("Open this page in Chrome.") }}</li>
+        <li>{{ _("Tap the three-dot menu.") }}</li>
+        <li>{{ _("Tap Install app, then tap Install.") }}</li>
+      </ol>
+    </div>
+  </div>
+</dialog>
