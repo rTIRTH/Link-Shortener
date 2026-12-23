@@ -949,6 +949,25 @@ MESSAGES = {
         "સૉફ્ટ ક્લે",
     "Pastel and puffy":
         "પેસ્ટલ રંગ અને નરમ ઉભાર",
+    # ---- Install as an app ----
+    "Install as an app":
+        "એપ તરીકે ઇન્સ્ટોલ કરો",
+    "Put Link Shortener on your phone's home screen so it opens like an app.":
+        "Link Shortener ને તમારા ફોનની હોમ સ્ક્રીન પર મૂકો, જેથી તે એપની જેમ ખુલે.",
+    "On Android, open the site in Chrome, tap the three-dot menu, then tap Install app.":
+        "Android માં સાઇટ Chrome માં ખોલો, ત્રણ ટપકાંવાળા મેનુ પર ટેપ કરો, પછી \"એપ ઇન્સ્ટોલ કરો\" પર ટેપ કરો.",
+    "On iPhone, open the site in Safari, tap the Share button, then tap Add to Home Screen.":
+        "iPhone માં સાઇટ Safari માં ખોલો, શેર બટન પર ટેપ કરો, પછી \"હોમ સ્ક્રીન પર ઉમેરો\" પર ટેપ કરો.",
+    "Open the new icon on your home screen. The site opens full screen, without an address bar.":
+        "હોમ સ્ક્રીન પરનું નવું આઇકન ખોલો. સાઇટ આખી સ્ક્રીન પર ખુલે છે, એડ્રેસ બાર વગર.",
+    "With no internet you see a short offline notice. Your links stay safe on the server.":
+        "ઇન્ટરનેટ ન હોય તો એક નાનો ઑફલાઇન સંદેશ દેખાય છે. તમારી લિંક સર્વર પર સુરક્ષિત રહે છે.",
+    "You are offline":
+        "તમે ઑફલાઇન છો",
+    "Check your internet connection, then try again.":
+        "તમારું ઇન્ટરનેટ કનેક્શન તપાસો, પછી ફરી પ્રયત્ન કરો.",
+    "Try again":
+        "ફરી પ્રયત્ન કરો",
     # ---- Unshorten page ----
     "Unshorten":
         "અસલી લિંક",

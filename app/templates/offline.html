@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="{{ lang }}" data-theme="{{ theme }}" data-scheme="{{ scheme }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ _("You are offline") }} · Link Shortener</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css?v={{ css_version }}">
+</head>
+<body>
+  <main class="offline">
+    <img class="brand-mark" src="/static/brand/logo-mark.svg" alt="" width="56" height="56">
+    <h1>{{ _("You are offline") }}</h1>
+    <p class="muted">{{ _("Check your internet connection, then try again.") }}</p>
+    <a class="btn" href="/dashboard">{{ _("Try again") }}</a>
+  </main>
+</body>
+</html>

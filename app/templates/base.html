@@ -7,6 +7,11 @@
   <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#f8f9fc">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Shortener">
   <link rel="stylesheet" href="/static/style.css?v={{ css_version }}">
 </head>
 <body>
@@ -93,6 +98,7 @@
   <script src="/static/mode.js?v={{ js_version }}" defer></script>
   <script src="/static/app.js?v={{ js_version }}" defer></script>
   <script src="/static/datetime-picker.js?v={{ js_version }}" defer></script>
+  <script src="/static/pwa.js?v={{ js_version }}" defer></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

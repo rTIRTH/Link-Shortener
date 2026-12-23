@@ -18,6 +18,7 @@ from .routers import (
     dashboard,
     guide,
     language,
+    pwa,
     redirect,
     tasks,
     unshorten,
@@ -72,5 +73,6 @@ def create_app(database_url: str | None = None) -> FastAPI:
     app.include_router(guide.router)
     app.include_router(tasks.router)
     app.include_router(unshorten.router)
+    app.include_router(pwa.router)
     app.include_router(redirect.router)
     return app

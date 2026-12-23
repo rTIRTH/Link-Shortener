@@ -9,7 +9,7 @@ from app.models import Link
 
 SECTIONS = ["create", "schedule", "password", "limit", "alerts", "tags", "archive", "edit",
             "duplicate", "preview", "utm", "analytics", "share", "bulk", "unshorten", "data",
-            "safety"]
+            "install", "safety"]
 
 
 def cards(page):

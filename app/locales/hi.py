@@ -949,6 +949,25 @@ MESSAGES = {
         "सॉफ़्ट क्ले",
     "Pastel and puffy":
         "पेस्टल रंग और मुलायम उभार",
+    # ---- Install as an app ----
+    "Install as an app":
+        "ऐप की तरह इंस्टॉल करें",
+    "Put Link Shortener on your phone's home screen so it opens like an app.":
+        "Link Shortener को अपने फ़ोन की होम स्क्रीन पर रखें ताकि वह ऐप की तरह खुले।",
+    "On Android, open the site in Chrome, tap the three-dot menu, then tap Install app.":
+        "Android में साइट को Chrome में खोलें, तीन बिंदु वाले मेनू पर टैप करें, फिर \"ऐप इंस्टॉल करें\" पर टैप करें।",
+    "On iPhone, open the site in Safari, tap the Share button, then tap Add to Home Screen.":
+        "iPhone में साइट को Safari में खोलें, शेयर बटन पर टैप करें, फिर \"होम स्क्रीन में जोड़ें\" पर टैप करें।",
+    "Open the new icon on your home screen. The site opens full screen, without an address bar.":
+        "होम स्क्रीन पर बने नए आइकन को खोलें। साइट पूरी स्क्रीन पर खुलती है, बिना एड्रेस बार के।",
+    "With no internet you see a short offline notice. Your links stay safe on the server.":
+        "इंटरनेट न हो तो एक छोटा ऑफ़लाइन संदेश दिखता है। आपके लिंक सर्वर पर सुरक्षित रहते हैं।",
+    "You are offline":
+        "आप ऑफ़लाइन हैं",
+    "Check your internet connection, then try again.":
+        "अपना इंटरनेट कनेक्शन जाँचें, फिर दोबारा कोशिश करें।",
+    "Try again":
+        "दोबारा कोशिश करें",
     # ---- Unshorten page ----
     "Unshorten":
         "असली लिंक",

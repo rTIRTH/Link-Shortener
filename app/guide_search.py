@@ -142,6 +142,13 @@ KEYWORDS: dict[str, str] = {
         "નિકાસ, સીએસવી, એક્સેલ, ફાઇલ, અપલોડ, બેકઅપ, ફાઇલમાંથી લિંક, ફાઇલમાંથી ઘણી લિંક, "
         "ઇમ્પોર્ટ, એક્સપોર્ટ, csv se link, import kaise, excel file"
     ),
+    "install": (
+        "install, install app, app, phone app, mobile app, home screen, add to home screen, pwa, "
+        "android, iphone, download the app, shortcut icon, full screen, "
+        "ऐप, ऐप इंस्टॉल, फ़ोन में ऐप, होम स्क्रीन, मोबाइल ऐप, इंस्टॉल करें, "
+        "એપ, એપ ઇન્સ્ટોલ, ફોનમાં એપ, હોમ સ્ક્રીન, મોબાઇલ એપ, ઇન્સ્ટોલ કરો, "
+        "app kaise install kare, phone me app, home screen par lagao, app ketle install karvi"
+    ),
     "safety": (
         "safety, safe, unsafe, blocked, blocklist, warning, dangerous, spam, scam, "
         "phishing, malware, trusted, security check, does not answer, सुरक्षा, "

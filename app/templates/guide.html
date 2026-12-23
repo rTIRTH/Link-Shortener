@@ -27,6 +27,7 @@
   ('bulk', _("Bulk")),
   ('unshorten', _("Unshorten a link")),
   ('data', _("Import and export")),
+  ('install', _("Install as an app")),
   ('safety', _("Safety check")),
 ] %}
 <section class="guide-head">
@@ -171,6 +172,13 @@
     <li>{{ _("Press Export CSV to download all your links.") }}</li>
     <li>{{ _("Open Bulk in the top bar, press Import many links from a CSV file and choose a file with an original_url column.") }}</li>
     <li>{{ _("Rows that cannot be imported are skipped and listed with the reason.") }}</li>
+  {% endcall %}
+
+  {% call feature('install', _("Install as an app"), _("Put Link Shortener on your phone's home screen so it opens like an app.")) %}
+    <li>{{ _("On Android, open the site in Chrome, tap the three-dot menu, then tap Install app.") }}</li>
+    <li>{{ _("On iPhone, open the site in Safari, tap the Share button, then tap Add to Home Screen.") }}</li>
+    <li>{{ _("Open the new icon on your home screen. The site opens full screen, without an address bar.") }}</li>
+    <li>{{ _("With no internet you see a short offline notice. Your links stay safe on the server.") }}</li>
   {% endcall %}
 
   {% call feature('safety', _("Safety check"), _("We look at an address before turning it into a link.")) %}
