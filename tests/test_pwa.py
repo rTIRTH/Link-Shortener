@@ -177,73 +177,124 @@ def test_the_guide_explains_how_to_install_it(client):
     assert "tap Install app" in page and "Add to Home Screen" in page
 
 
-# ---- the "Install app" button (start page and login page) -----------------------------------
+# ---- "Get the app": the phone bar, the QR card, the menu item and the how-to box -------------
 
 
-@pytest.mark.parametrize("path", ["/", "/login"])
-def test_the_start_page_and_the_login_page_have_the_install_button(make_client, path):
-    page = make_client().get(path).text
-    assert '<p class="install-row" id="install-row" hidden>' in page  # shown only where it can work
-    assert 'id="install-app">' in page and "<span>Install app</span>" in page
-    assert '<dialog id="install-dialog" class="share-dialog install-dialog"' in page
-    assert "Install the app" in page and 'id="install-close"' in page
+def test_the_install_button_is_gone_from_the_start_page_and_the_login_page(make_client):
+    for path in ("/", "/login"):
+        page = make_client().get(path).text
+        assert "install-row" not in page and 'id="install-app"' not in page
+        assert "Install app<" not in page and "Install the app" not in page
 
 
 def test_the_start_page_keeps_its_buttons_where_they_were(make_client):
     page = make_client().get("/").text
     create = page.index('<a class="btn" href="/register">Create a free account</a>')
     login = page.index('<a class="btn ghost" href="/login">Log in</a>')
-    assert create < login < page.index("install-row")
-    assert page.index("install-row") < page.index('<section class="facts">')
+    assert create < login < page.index('<section class="facts">')
+    assert page.count('<p><a class="btn"') == 1  # the two buttons are still one row on their own
 
 
-def test_only_the_start_page_and_the_login_page_have_it(make_client, alice):
-    for path in ("/dashboard", "/guide", "/account", "/unshorten", "/dashboard/bulk"):
-        assert "install-dialog" not in alice.get(path).text, path
-    assert "install-dialog" not in make_client().get("/register").text
+def test_the_start_page_has_a_qr_card_for_computers(make_client):
+    page = make_client().get("/").text
+    card = page.split('<aside class="hero-app">', 1)[1].split("</aside>", 1)[0]
+    assert 'src="/app-qr.svg"' in card and 'loading="lazy"' in card
+    assert "Use it on your phone" in card and "then tap Get the app." in card
+    assert "QR code to open Link Shortener on your phone" in card
+    assert page.index('class="hero-app"') < page.index('<section class="facts">')
 
 
-def test_the_box_has_steps_for_iphone_and_for_android(make_client):
-    page = make_client().get("/login").text
-    ios = page.split('id="install-ios"', 1)[1].split("</div>", 1)[0]
-    android = page.split('id="install-android"', 1)[1].split("</div>", 1)[0]
-    assert "On iPhone or iPad" in ios and "Safari" in ios and "Add to Home Screen" in ios
-    assert "On Android" in android and "Chrome" in android and "Install app" in android
-    assert ios.count("<li>") == 3 and android.count("<li>") == 3
-    assert "hidden" in page.split('id="install-ios"', 1)[1][:10]  # the script shows the right one
+def test_the_qr_picture_opens_the_start_page_and_needs_no_login(make_client, monkeypatch):
+    from app.config import settings
+    from app.qr import svg_text
+
+    monkeypatch.setattr(settings, "base_url", "https://short.test")
+    answer = make_client().get("/app-qr.svg")
+    assert answer.status_code == 200 and answer.headers["content-type"].startswith("image/svg+xml")
+    assert "max-age" in answer.headers["cache-control"]
+    assert answer.text == svg_text("https://short.test/")
+    monkeypatch.setattr(settings, "base_url", "https://other.test")
+    assert make_client().get("/app-qr.svg").text == svg_text("https://other.test/")
 
 
-@pytest.mark.parametrize("lang, button, title, ios, android", [
-    ("hi", "ऐप इंस्टॉल करें", "ऐप को इंस्टॉल करें", "iPhone या iPad पर", "Android पर"),
-    ("gu", "એપ ઇન્સ્ટોલ કરો", "એપ ઇન્સ્ટોલ કરો", "iPhone અથવા iPad પર", "Android પર"),
+def test_the_phone_bar_is_on_four_pages_and_starts_hidden(make_client, alice):
+    visitor = make_client()
+    pages = [visitor.get("/").text, visitor.get("/login").text, visitor.get("/register").text,
+             alice.get("/dashboard").text]
+    for page in pages:
+        bar = page.split('<div class="app-bar" id="app-bar"', 1)[1].split("</div>", 1)[0]
+        assert ' role="region"' in bar and "hidden>" in bar  # the script decides to show it
+        assert "Add Link Shortener to your home screen." in bar
+        assert 'id="app-bar-get">Get the app</button>' in bar and 'id="app-bar-close"' in bar
+    for path in ("/guide", "/account", "/unshorten", "/dashboard/bulk"):
+        assert "app-bar" not in alice.get(path).text, path
+
+
+def test_logged_in_people_get_a_menu_item_and_visitors_do_not(make_client, alice):
+    page = alice.get("/dashboard").text
+    item = '<button class="menu-item" type="button" id="app-menu-get" hidden>Get the app</button>'
+    assert item in page
+    assert page.index("Account settings") < page.index(item) < page.index("Log out")
+    for path in ("/guide", "/account", "/unshorten"):
+        assert item in alice.get(path).text, path
+    visitor = make_client()
+    for path in ("/", "/login"):
+        assert "app-menu-get" not in visitor.get(path).text
+
+
+def test_the_how_to_box_is_on_every_page_with_steps_for_iphone_and_android(make_client, alice):
+    for page in (make_client().get("/").text, make_client().get("/register").text,
+                 alice.get("/dashboard").text, alice.get("/guide").text):
+        assert '<dialog id="install-dialog" class="install-dialog"' in page
+        ios = page.split('id="install-ios"', 1)[1].split("</div>", 1)[0]
+        android = page.split('id="install-android"', 1)[1].split("</div>", 1)[0]
+        assert "On iPhone or iPad" in ios and "Safari" in ios and "Add to Home Screen" in ios
+        assert "On Android" in android and "Chrome" in android and "Install app" in android
+        assert ios.count("<li>") == 3 and android.count("<li>") == 3
+        assert "<h2 id=\"install-title\">Get the app</h2>" in page
+
+
+@pytest.mark.parametrize("lang, get, add, card, scan", [
+    ("hi", "ऐप पाएँ", "अपनी होम स्क्रीन पर जोड़ें", "इसे अपने फ़ोन पर इस्तेमाल करें",
+     "फ़ोन के कैमरे से कोड स्कैन करें"),
+    ("gu", "એપ મેળવો", "તમારી હોમ સ્ક્રીન પર ઉમેરો", "તેને તમારા ફોન પર વાપરો",
+     "ફોનના કૅમેરાથી કોડ સ્કેન કરો"),
 ])
-def test_the_install_button_and_box_read_in_every_language(make_client, lang, button, title, ios,
-                                                           android):
+def test_the_new_texts_read_in_every_language(make_client, alice, lang, get, add, card, scan):
     visitor = make_client()
     visitor.cookies.set("lang", lang)
     page = visitor.get("/").text
-    for words in (button, title, ios, android):
+    for words in (get, add, card, scan):
         assert words in page
-    for english in ("Install app<", "Install the app", "On iPhone or iPad", "Tap the Share button.",
-                    "Open this page in Chrome."):
+    for english in ("Get the app<", "Add Link Shortener to your home screen.",
+                    "Use it on your phone"):
         assert english not in page
+    alice.cookies.set("lang", lang)
+    menu = alice.get("/dashboard").text
+    assert f'id="app-menu-get" hidden>{get}</button>' in menu
 
 
-def test_the_button_script_uses_the_browsers_own_install_box_and_keeps_a_fallback(client):
+def test_the_script_runs_the_bar_the_menu_item_and_the_browsers_own_install_box(client):
     js = client.get("/static/pwa.js").text
     for part in ("beforeinstallprompt", "event.preventDefault()", "offer.prompt()", "userChoice",
                  "appinstalled", "(display-mode: standalone)", "window.navigator.standalone",
-                 "iPad|iPhone|iPod", "/Android/i", "showModal", "install-ios", "install-android"):
+                 "iPad|iPhone|iPod", "/Android/i", "(max-width: 820px)", "showModal",
+                 "install-ios", "install-android", "app-bar-get", "app-bar-close",
+                 "app-menu-get", "usermenu", "has-app-bar"):
         assert part in js, part
-    assert "row.hidden = true" in js  # gone once the app is installed
+    assert "ls-app-bar-until" in js and "30 * 24 * 3600 * 1000" in js  # closed: quiet for a month
+    assert "try {" in js and "localStorage" in js  # private browsing must not break the page
 
 
-def test_the_install_box_style_uses_no_colours_of_its_own():
+def test_the_get_the_app_styles_use_only_the_colour_variables():
     css = open("app/static/style.css", encoding="utf-8").read()
-    starts = (".install-row", ".install-body")
-    rules = [line for line in css.splitlines() if line.startswith(starts)]
-    assert len(rules) == 5
-    assert not re.search(r"#[0-9a-fA-F]{3,8}\b|rgba?\(", "\n".join(rules))
+    start = css.index('/* ---- "Get the app"')
+    chunk = css[start:css.index("/* ---- the offline page", start)]
+    for rule in (".app-bar {", ".app-bar[hidden], .menu-item[hidden]", "body.has-app-bar",
+                 ".hero-app {", "@media (min-width: 1180px) {",
+                 "prefers-reduced-motion: reduce", ".install-body"):
+        assert rule in chunk, rule
+    assert not re.search(r"#[0-9a-fA-F]{3,8}\b|rgba?\(", chunk)
 
 
 def test_the_start_page_cards_describe_what_the_site_does_now(make_client):

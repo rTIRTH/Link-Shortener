@@ -1,11 +1,7 @@
-{# The "Install app" button and its how-to box. static/pwa.js shows the row only where an app can be installed. #}
-{% from "_icons.html" import icon %}
-<p class="install-row" id="install-row" hidden>
-  <button type="button" class="btn ghost has-icon" id="install-app">{{ icon('download') }}<span>{{ _("Install app") }}</span></button>
-</p>
-<dialog id="install-dialog" class="share-dialog install-dialog" aria-labelledby="install-title">
+{# The "Get the app" how-to box. The phone bar and the menu item open it (static/pwa.js picks the steps). #}
+<dialog id="install-dialog" class="install-dialog" aria-labelledby="install-title">
   <div class="pd-head">
-    <h2 id="install-title">{{ _("Install the app") }}</h2>
+    <h2 id="install-title">{{ _("Get the app") }}</h2>
     <button type="button" class="pd-close" id="install-close" aria-label="{{ _('Close') }}">&times;</button>
   </div>
   <div class="install-body">

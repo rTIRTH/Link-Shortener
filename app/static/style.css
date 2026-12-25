@@ -557,14 +557,16 @@ td .btn.small { padding: 5px 11px; font-size: .82rem; white-space: nowrap; }
 }
 img.avatar[src^="/account/photo"] { image-rendering: auto; }  /* real photos must stay smooth */
 
-.photo-dialog, .share-dialog { width: min(94vw, 420px); max-height: 94vh; padding: 0; overflow: auto; border: 1px solid var(--line);
+.photo-dialog, .share-dialog, .install-dialog { width: min(94vw, 420px); max-height: 94vh; padding: 0; overflow: auto; border: 1px solid var(--line);
                 border-radius: 18px; background: var(--card); color: var(--ink); box-shadow: var(--shadow); }
-.photo-dialog[open], .share-dialog[open] { animation: pd-in .18s ease-out; }
-.photo-dialog::backdrop, .share-dialog::backdrop { background: rgba(8, 12, 22, .62); backdrop-filter: blur(3px); }
+.photo-dialog[open], .share-dialog[open], .install-dialog[open] { animation: pd-in .18s ease-out; }
+.photo-dialog::backdrop, .share-dialog::backdrop, .install-dialog::backdrop { background: rgba(8, 12, 22, .62); backdrop-filter: blur(3px); }
 .photo-dialog.is-dragging { outline: 2px dashed var(--accent); outline-offset: -8px; }
 @keyframes pd-in { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
 @keyframes pd-spin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .photo-dialog[open], .share-dialog[open] { animation: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .photo-dialog[open], .share-dialog[open], .install-dialog[open] { animation: none; }
+}
 
 .pd-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px 14px 22px;
            border-bottom: 1px solid var(--line); }
@@ -886,8 +888,28 @@ input[type="color"] { width: 56px; height: 38px; padding: 2px; border-radius: 8p
   .menu-unshorten { display: block; }
 }
 
-/* ---- the "Install app" button (start page and login page) and its how-to box ---- */
-.install-row { margin: 14px 0 0; }
+/* ---- "Get the app": the phone bar, the menu item, the QR card and the how-to box (static/pwa.js) ---- */
+.app-bar { position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 40; display: flex; align-items: center;
+           gap: 12px; padding: 10px 8px 10px 16px; background: var(--card); color: var(--ink);
+           border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow);
+           animation: bar-in .3s ease-out; }
+.app-bar[hidden], .menu-item[hidden] { display: none; }
+.app-bar p { margin: 0; flex: 1; font-size: .92rem; }
+.app-bar-close { width: 34px; height: 34px; flex: none; border: 0; border-radius: 50%; background: none;
+                 color: var(--muted); font-size: 1.5rem; line-height: 1; cursor: pointer; }
+.app-bar-close:hover { background: var(--paper); color: var(--ink); }
+body.has-app-bar { padding-bottom: 84px; }
+@keyframes bar-in { from { transform: translateY(120%); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .app-bar { animation: none; } }
+.hero { position: relative; }
+.hero-app { display: none; }
+@media (min-width: 1180px) {
+  .hero-app { display: grid; justify-items: center; gap: 8px; position: absolute; top: 64px; left: calc(100% + 64px);
+              width: 220px; padding: 18px; text-align: center; background: var(--card); color: var(--ink);
+              border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow-sm); }
+  .hero-app img { width: 140px; height: 140px; border-radius: 8px; }
+  .hero-app p { margin: 0; font-size: .85rem; color: var(--muted); }
+}
 .install-body { padding: 18px 22px 22px; }
 .install-body p { margin: 0 0 4px; }
 .install-body .install-os { margin: 16px 0 8px; font-weight: 700; }

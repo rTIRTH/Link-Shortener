@@ -7,7 +7,11 @@
   <p class="lede">{{ _h("Every account gets its own namespace, so {example} is always yours, even if someone else also picks {word}. Track clicks, expire links, export everything.", example=example, word=word) }}</p>
   <p><a class="btn" href="/register">{{ _("Create a free account") }}</a>
      <a class="btn ghost" href="/login">{{ _("Log in") }}</a></p>
-  {% include "_install.html" %}
+  <aside class="hero-app">
+    <img src="/app-qr.svg" alt="{{ _('QR code to open Link Shortener on your phone') }}" width="140" height="140" loading="lazy">
+    <strong>{{ _("Use it on your phone") }}</strong>
+    <p>{{ _("Scan the code with your phone's camera, then tap Get the app.") }}</p>
+  </aside>
 </section>
 <section class="facts">
   <div><h3>{{ _("Custom aliases") }}</h3><p>{{ _("Pick your own short name or get a random code. Change your username and your old links keep working.") }}</p></div>
@@ -24,3 +28,4 @@
   <div><h3>{{ _("Your language") }}</h3><p>{{ _("Use it in English, हिन्दी or ગુજરાતી, with digits in your own script, in a light or dark theme.") }}</p></div>
 </section>
 {% endblock %}
+{% block app_bar %}{% include "_app_bar.html" %}{% endblock %}

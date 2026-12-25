@@ -15,6 +15,6 @@
   </form>
   {% if email_ready %}<p class="muted"><a href="/forgot-password">{{ _("Forgot password?") }}</a></p>{% endif %}
   <p class="muted">{{ _("New here?") }} <a href="/register">{{ _("Create an account") }}</a></p>
-  {% include "_install.html" %}
 </section>
 {% endblock %}
+{% block app_bar %}{% include "_app_bar.html" %}{% endblock %}

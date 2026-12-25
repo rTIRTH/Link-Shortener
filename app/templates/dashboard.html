@@ -235,6 +235,7 @@
   {% endif %}
 </section>
 {% endblock %}
+{% block app_bar %}{% include "_app_bar.html" %}{% endblock %}
 {% block scripts %}
   <script src="/static/share.js?v={{ js_version }}" defer></script>
   <script src="/static/tags.js?v={{ js_version }}" defer></script>

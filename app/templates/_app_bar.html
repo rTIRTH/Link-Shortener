@@ -1,0 +1,7 @@
+{# The slim bar at the bottom of a phone screen. static/pwa.js shows it on phones only, never when the
+   app is already installed, and not for 30 days after it is closed. #}
+<div class="app-bar" id="app-bar" role="region" aria-label="{{ _('Get the app') }}" hidden>
+  <p>{{ _("Add Link Shortener to your home screen.") }}</p>
+  <button type="button" class="btn small" id="app-bar-get">{{ _("Get the app") }}</button>
+  <button type="button" class="app-bar-close" id="app-bar-close" aria-label="{{ _('Close') }}">&times;</button>
+</div>

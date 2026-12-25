@@ -8,6 +8,8 @@ import json
 from fastapi import APIRouter, Request
 from fastapi.responses import Response
 
+from ..qr import svg_text
+from ..resettoken import site_url
 from ..templating import render, templates
 
 router = APIRouter()
@@ -76,6 +78,13 @@ def service_worker():
     # It must come from the top of the site (not /static/) so it may look after every page.
     return Response(worker_text(), media_type="text/javascript",
                     headers={"Service-Worker-Allowed": "/", "Cache-Control": "no-cache"})
+
+
+@router.get("/app-qr.svg", include_in_schema=False)
+def app_qr(request: Request):
+    """A QR code for the start page. A computer shows it, and a phone scans it to open the site."""
+    return Response(svg_text(site_url(request) + "/"), media_type="image/svg+xml",
+                    headers={"Cache-Control": "public, max-age=86400"})
 
 
 @router.get("/offline", include_in_schema=False)

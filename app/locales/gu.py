@@ -964,10 +964,16 @@ MESSAGES = {
         "તમારું ઇન્ટરનેટ કનેક્શન તપાસો, પછી ફરી પ્રયત્ન કરો.",
     "Try again":
         "ફરી પ્રયત્ન કરો",
-    "Install app":
-        "એપ ઇન્સ્ટોલ કરો",
-    "Install the app":
-        "એપ ઇન્સ્ટોલ કરો",
+    "Get the app":
+        "એપ મેળવો",
+    "Add Link Shortener to your home screen.":
+        "Link Shortener ને તમારી હોમ સ્ક્રીન પર ઉમેરો.",
+    "Use it on your phone":
+        "તેને તમારા ફોન પર વાપરો",
+    "Scan the code with your phone's camera, then tap Get the app.":
+        "તમારા ફોનના કૅમેરાથી કોડ સ્કેન કરો, પછી \"એપ મેળવો\" પર ટેપ કરો.",
+    "QR code to open Link Shortener on your phone":
+        "ફોન પર Link Shortener ખોલવા માટેનો QR કોડ",
     "On iPhone or iPad":
         "iPhone અથવા iPad પર",
     "On Android":
