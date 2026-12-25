@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{{ _("Log in") }} · Link Shortener{% endblock %}
 {% block content %}
-<section class="narrow">
+<section class="narrow auth-card panel">
   <h1>{{ _("Log in") }}</h1>
   {% if error %}<div class="flash error" role="alert">{{ error }}</div>{% endif %}
   <form method="post" action="/login" class="stack">
@@ -13,8 +13,10 @@
     </label>
     <button class="btn" type="submit">{{ _("Log in") }}</button>
   </form>
-  {% if email_ready %}<p class="muted"><a href="/forgot-password">{{ _("Forgot password?") }}</a></p>{% endif %}
-  <p class="muted">{{ _("New here?") }} <a href="/register">{{ _("Create an account") }}</a></p>
+  <div class="auth-alt">
+    {% if email_ready %}<a class="btn ghost" href="/forgot-password">{{ _("Forgot password?") }}</a>{% endif %}
+    <a class="btn ghost" href="/register">{{ _("Create an account") }}</a>
+  </div>
 </section>
 {% endblock %}
 {% block app_bar %}{% include "_app_bar.html" %}{% endblock %}

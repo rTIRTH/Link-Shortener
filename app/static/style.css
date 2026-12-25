@@ -901,19 +901,30 @@ input[type="color"] { width: 56px; height: 38px; padding: 2px; border-radius: 8p
 body.has-app-bar { padding-bottom: 84px; }
 @keyframes bar-in { from { transform: translateY(120%); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .app-bar { animation: none; } }
-.hero { position: relative; }
 .hero-app { display: none; }
 @media (min-width: 1180px) {
-  .hero-app { display: grid; justify-items: center; gap: 8px; position: absolute; top: 64px; left: calc(100% + 64px);
-              width: 220px; padding: 18px; text-align: center; background: var(--card); color: var(--ink);
-              border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow-sm); }
-  .hero-app img { width: 140px; height: 140px; border-radius: 8px; }
+  /* the same three columns as the feature cards below: the text takes two, the QR card takes the third */
+  .hero-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 24px; }
+  .hero-row .hero { grid-column: 1 / span 2; }
+  .hero-app { display: grid; grid-column: 3; align-self: start; margin-top: 56px; justify-items: center; gap: 8px;
+              padding: 18px; text-align: center; background: var(--card); color: var(--ink);
+              border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow-sm); }
+  .hero-app img { width: 150px; height: 150px; border-radius: 8px; }
   .hero-app p { margin: 0; font-size: .85rem; color: var(--muted); }
 }
 .install-body { padding: 18px 22px 22px; }
 .install-body p { margin: 0 0 4px; }
 .install-body .install-os { margin: 16px 0 8px; font-weight: 700; }
 .install-body ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
+
+/* ---- the login page: a card, and real buttons for "Forgot password?" and "Create an account" ---- */
+.auth-card h1 { margin-top: 0; }
+.auth-card .stack { margin-bottom: 0; }
+.auth-alt { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 22px; padding-top: 22px;
+            border-top: 1px solid var(--line); }
+.auth-alt .btn { width: 100%; justify-content: center; text-align: center; }
+.auth-alt .btn:only-child { grid-column: 1 / -1; }
+@media (max-width: 400px) { .auth-alt { grid-template-columns: 1fr; } }
 
 /* ---- the offline page (shown when an installed app has no internet) ---- */
 .offline { max-width: 420px; margin: 16vh auto 0; padding: 0 24px; text-align: center; }

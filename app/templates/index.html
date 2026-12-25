@@ -2,17 +2,19 @@
 {% block content %}
 {% set example %}<code>/you/portfolio</code>{% endset %}
 {% set word %}<code>portfolio</code>{% endset %}
+<div class="hero-row">
 <section class="hero">
   <h1>{{ _("Short links with your name on them.") }}</h1>
   <p class="lede">{{ _h("Every account gets its own namespace, so {example} is always yours, even if someone else also picks {word}. Track clicks, expire links, export everything.", example=example, word=word) }}</p>
   <p><a class="btn" href="/register">{{ _("Create a free account") }}</a>
      <a class="btn ghost" href="/login">{{ _("Log in") }}</a></p>
-  <aside class="hero-app">
-    <img src="/app-qr.svg" alt="{{ _('QR code to open Link Shortener on your phone') }}" width="140" height="140" loading="lazy">
-    <strong>{{ _("Use it on your phone") }}</strong>
-    <p>{{ _("Scan the code with your phone's camera, then tap Get the app.") }}</p>
-  </aside>
 </section>
+<aside class="hero-app">
+  <img src="/app-qr.svg" alt="{{ _('QR code to open Link Shortener on your phone') }}" width="150" height="150" loading="lazy">
+  <strong>{{ _("Use it on your phone") }}</strong>
+  <p>{{ _("Scan the code with your phone's camera, then tap Get the app.") }}</p>
+</aside>
+</div>
 <section class="facts">
   <div><h3>{{ _("Custom aliases") }}</h3><p>{{ _("Pick your own short name or get a random code. Change your username and your old links keep working.") }}</p></div>
   <div><h3>{{ _("Click analytics") }}</h3><p>{{ _("Daily clicks, devices and referrers for every link.") }}</p></div>

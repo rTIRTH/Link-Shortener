@@ -24,7 +24,6 @@ MESSAGES = {
     # ---- log in / sign up ----
     "Username or email": "यूज़रनेम या ईमेल",
     "Password": "पासवर्ड",
-    "New here?": "यहाँ नए हैं?",
     "Create an account": "खाता बनाएँ",
     "Create your account": "अपना खाता बनाएँ",
     "Username": "यूज़रनेम",
