@@ -109,7 +109,8 @@ def test_the_qr_card_uses_the_feature_cards_three_columns():
     assert ".hero-row .hero { grid-column: 1 / span 2; }" in css
     assert "grid-column: 3; align-self: start; margin-top: 56px;" in css
     assert ".hero { padding: 56px 0 28px;" in css  # the card's top is the heading's top
-    assert "border-radius: 12px" in css.split(".hero-app { display: grid;", 1)[1][:400]
+    rule = css.split(".hero-app { display: grid;", 1)[1].split("}", 1)[0]
+    assert not re.search(r"background|border:|padding|box-shadow", rule)  # no box: the theme shows
 
 
 def test_the_qr_card_is_hidden_below_the_wide_layout():

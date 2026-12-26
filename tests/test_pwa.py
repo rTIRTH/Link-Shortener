@@ -199,7 +199,7 @@ def test_the_start_page_has_a_qr_card_for_computers(make_client):
     page = make_client().get("/").text
     card = page.split('<aside class="hero-app">', 1)[1].split("</aside>", 1)[0]
     assert 'src="/app-qr.svg"' in card and 'loading="lazy"' in card
-    assert "Use it on your phone" in card and "then tap Get the app." in card
+    assert "Use it on your phone" in card and "<p>" not in card  # only the picture and the title
     assert "QR code to open Link Shortener on your phone" in card
     assert page.index('class="hero-app"') < page.index('<section class="facts">')
 
@@ -254,17 +254,15 @@ def test_the_how_to_box_is_on_every_page_with_steps_for_iphone_and_android(make_
         assert "<h2 id=\"install-title\">Get the app</h2>" in page
 
 
-@pytest.mark.parametrize("lang, get, add, card, scan", [
-    ("hi", "ऐप पाएँ", "अपनी होम स्क्रीन पर जोड़ें", "इसे अपने फ़ोन पर इस्तेमाल करें",
-     "फ़ोन के कैमरे से कोड स्कैन करें"),
-    ("gu", "એપ મેળવો", "તમારી હોમ સ્ક્રીન પર ઉમેરો", "તેને તમારા ફોન પર વાપરો",
-     "ફોનના કૅમેરાથી કોડ સ્કેન કરો"),
+@pytest.mark.parametrize("lang, get, add, card", [
+    ("hi", "ऐप पाएँ", "अपनी होम स्क्रीन पर जोड़ें", "इसे अपने फ़ोन पर इस्तेमाल करें"),
+    ("gu", "એપ મેળવો", "તમારી હોમ સ્ક્રીન પર ઉમેરો", "તેને તમારા ફોન પર વાપરો"),
 ])
-def test_the_new_texts_read_in_every_language(make_client, alice, lang, get, add, card, scan):
+def test_the_new_texts_read_in_every_language(make_client, alice, lang, get, add, card):
     visitor = make_client()
     visitor.cookies.set("lang", lang)
     page = visitor.get("/").text
-    for words in (get, add, card, scan):
+    for words in (get, add, card):
         assert words in page
     for english in ("Get the app<", "Add Link Shortener to your home screen.",
                     "Use it on your phone"):

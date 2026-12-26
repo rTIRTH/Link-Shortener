@@ -969,8 +969,6 @@ MESSAGES = {
         "Link Shortener को अपनी होम स्क्रीन पर जोड़ें।",
     "Use it on your phone":
         "इसे अपने फ़ोन पर इस्तेमाल करें",
-    "Scan the code with your phone's camera, then tap Get the app.":
-        "अपने फ़ोन के कैमरे से कोड स्कैन करें, फिर \"ऐप पाएँ\" पर टैप करें।",
     "QR code to open Link Shortener on your phone":
         "फ़ोन पर Link Shortener खोलने का QR कोड",
     "On iPhone or iPad":

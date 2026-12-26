@@ -906,11 +906,9 @@ body.has-app-bar { padding-bottom: 84px; }
   /* the same three columns as the feature cards below: the text takes two, the QR card takes the third */
   .hero-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 24px; }
   .hero-row .hero { grid-column: 1 / span 2; }
-  .hero-app { display: grid; grid-column: 3; align-self: start; margin-top: 56px; justify-items: center; gap: 8px;
-              padding: 18px; text-align: center; background: var(--card); color: var(--ink);
-              border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow-sm); }
-  .hero-app img { width: 150px; height: 150px; border-radius: 8px; }
-  .hero-app p { margin: 0; font-size: .85rem; color: var(--muted); }
+  .hero-app { display: grid; grid-column: 3; align-self: start; margin-top: 56px; justify-items: center; gap: 12px;
+              text-align: center; color: var(--ink); }
+  .hero-app img { width: 150px; height: 150px; border-radius: 8px; box-shadow: var(--shadow-sm); }
 }
 .install-body { padding: 18px 22px 22px; }
 .install-body p { margin: 0 0 4px; }
